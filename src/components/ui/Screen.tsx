@@ -27,10 +27,11 @@ export function Screen({ children, edgeToEdgeTop = false }: ScreenProps) {
     <View style={styles.root}>
       <StarrySky />
       <ScrollView
-        // iOS : le système réserve lui-même la place de la barre d'onglets Liquid Glass
-        // (le contenu défile dessous, comme dans les apps Apple). Android : la barre native
-        // Material 3 ne recouvre pas le contenu.
-        contentInsetAdjustmentBehavior="automatic"
+        // iOS : le système réserve TOUJOURS la place de l'encoche et de la barre d'onglets
+        // Liquid Glass (« always » : « automatic » ne le fait que si l'écran défile, d'où des
+        // titres sous l'heure sur les écrans courts). Android : la barre Material 3 ne recouvre
+        // pas le contenu.
+        contentInsetAdjustmentBehavior="always"
         automaticallyAdjustsScrollIndicatorInsets
         // Comportement d'app native : un écran qui tient en entier ne bouge pas.
         // Le défilement (et le rebond iOS) n'existe que s'il y a du contenu à voir en plus.

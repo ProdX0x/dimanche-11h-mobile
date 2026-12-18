@@ -76,7 +76,7 @@ export default function JapanScreen() {
           <AppText variant="overline" color="muted" align="center">
             {home.name ? f.t('home.atCity', { city: home.name }) : f.t('home.atYourPlace')}
           </AppText>
-          <View style={styles.center}>
+          <View style={[styles.center, styles.time]}>
             <GoldText variant="display">{f.time(start, home.timeZone)}</GoldText>
           </View>
           <AppText variant="heading" align="center">
@@ -129,9 +129,10 @@ const styles = StyleSheet.create({
   suffix: { fontSize: 40, lineHeight: 80, marginLeft: spacing.xxs },
   japan: { letterSpacing: 9 },
   subtitles: { marginTop: spacing.lg, marginBottom: spacing.xl, gap: spacing.xxs },
-  subtitle: { letterSpacing: 1.6 },
+  subtitle: { letterSpacing: 1.2 },
   card: { alignItems: 'stretch', gap: spacing.xs, paddingVertical: spacing.xl },
   center: { alignItems: 'center' },
+  time: { marginTop: spacing.sm },
   liveText: { fontWeight: '500' },
   share: { marginTop: spacing.md, alignSelf: 'center' },
   footer: { marginTop: spacing.xl, lineHeight: 26 },

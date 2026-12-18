@@ -28,16 +28,17 @@ export default function MyContactScreen() {
     <Screen>
       <SectionHeader title={f.t('myContact.title')} lead={f.t('myContact.lead')} />
       <Card style={styles.card}>
+        {/* Même composition que la carte de l'accueil : heure au centre, date, compte à rebours. */}
         <View style={styles.top}>
-          <GoldText variant="hero">{f.clock(11, 0)}</GoldText>
-          <View style={styles.when}>
-            <AppText variant="bodyStrong">{f.longDate(start, home.timeZone) + (home.name ? ` · ${home.name}` : '')}</AppText>
-            <AppText variant="body" color={live ? 'live' : 'ink'}>
-              {live ? f.t('myContact.itsTime') : f.countdown(start - now)}
-            </AppText>
-          </View>
+          <GoldText variant="display">{f.clock(11, 0)}</GoldText>
+          <AppText variant="heading" align="center">
+            {f.longDate(start, home.timeZone) + (home.name ? ` · ${home.name}` : '')}
+          </AppText>
+          <AppText variant="body" color={live ? 'live' : 'ink'} align="center">
+            {live ? f.t('myContact.itsTime') : f.countdown(start - now)}
+          </AppText>
         </View>
-        <AppText variant="callout" color="muted">
+        <AppText variant="callout" color="muted" align="center">
           {f.t('myContact.japanAtThatMoment', { time: f.time(start, JAPAN_TIME_ZONE), date: f.weekday(start, JAPAN_TIME_ZONE) })}
         </AppText>
         <View style={styles.city}>
@@ -62,8 +63,7 @@ export default function MyContactScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.md },
-  top: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.lg + spacing.xxs, rowGap: spacing.xs },
-  when: { gap: spacing.xxs, flexShrink: 1 },
+  card: { gap: spacing.md, paddingVertical: spacing.xl },
+  top: { alignItems: 'center', gap: spacing.xs },
   city: { gap: spacing.sm, marginTop: spacing.xs },
 });

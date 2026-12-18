@@ -15,6 +15,9 @@ export function AppText({ variant = 'body', color = 'ink', align, uppercase, sty
     <Text
       {...rest}
       maxFontSizeMultiplier={1.6}
+      // Coupure de lignes typographique : pas de mot orphelin en fin de paragraphe.
+      lineBreakStrategyIOS="push-out"
+      textBreakStrategy="balanced"
       style={[typography[variant], { color: colors[color], textAlign: align }, uppercase && { textTransform: 'uppercase' }, style]}
     />
   );
