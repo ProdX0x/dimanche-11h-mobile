@@ -1,4 +1,6 @@
-# Dimanche 11h — app mobile
+# Love Contact — app mobile
+
+Nom sur les stores : « Love Contact · Dimanche 11h ».
 
 App iOS et Android du contact télépathique du dimanche : l'heure locale quand il est dimanche 11h au Japon, la vague du dimanche 11h autour de la Terre, les rappels et la méditation guidée.
 
@@ -53,4 +55,4 @@ npm test             # tests (heures, rappels, traductions)
 - `eas.json` : profils `preview` (installation directe) et `production` (stores).
 - `.eas/workflows/testflight.yml` : fabrique l'app iOS dans le cloud et l'envoie sur TestFlight.
 - `.eas/workflows/android.yml` : fabrique l'app Android.
-- Identifiant de l'app : `com.prodx0x.dimanche11h` (iOS et Android).
+- Identifiant de l'app : `com.prodx0x.lovecontact` (iOS et Android).

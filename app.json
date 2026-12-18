@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Dimanche 11h",
-    "slug": "dimanche-11h",
-    "scheme": "dimanche11h",
+    "name": "Love Contact",
+    "slug": "love-contact",
+    "scheme": "lovecontact",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -10,7 +10,7 @@
     "backgroundColor": "#060d2b",
     "primaryColor": "#e2b25c",
     "ios": {
-      "bundleIdentifier": "com.prodx0x.dimanche11h",
+      "bundleIdentifier": "com.prodx0x.lovecontact",
       "supportsTablet": true,
       "buildNumber": "1",
       "config": {
@@ -23,7 +23,7 @@
       }
     },
     "android": {
-      "package": "com.prodx0x.dimanche11h",
+      "package": "com.prodx0x.lovecontact",
       "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon-foreground.png",
