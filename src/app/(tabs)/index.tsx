@@ -10,7 +10,12 @@ import { useMeditationAvailable } from '@/hooks/useMeditationAvailable';
 import { useNow } from '@/hooks/useNow';
 import { useFormat } from '@/i18n/useFormat';
 import { stat } from '@/services/stats';
-import { imageGlow, spacing } from '@/theme';
+import { spacing } from '@/theme';
+
+/** Hauteur commune des deux emblèmes du haut. */
+const EMBLEM_HEIGHT = 64;
+/** Proportions de la photo de Raël (400 × 287). */
+const RAEL_RATIO = 400 / 287;
 
 /** Accueil : le dimanche 11h au Japon, et l'heure que ce sera chez moi. */
 export default function JapanScreen() {
@@ -26,34 +31,38 @@ export default function JapanScreen() {
 
   return (
     <Screen edgeToEdgeTop>
-      <View style={[styles.hero, { paddingTop: contentTop + spacing.xxxl }]}>
-        <Image
-          source={require('@assets/images/rael-posture.png')}
-          style={[styles.rael, { top: contentTop + spacing.sm }]}
-          contentFit="contain"
-          accessibilityLabel={f.t('common.rael')}
-        />
-        <Image
-          source={require('@assets/images/symbole.png')}
-          style={[styles.symbol, { top: contentTop + spacing.xl }]}
-          contentFit="contain"
-          accessible={false}
-        />
+      <View style={[styles.hero, { paddingTop: contentTop + spacing.md }]}>
+        {/* Bandeau : Raël et le symbole, même hauteur, même axe, mêmes marges. */}
+        <View style={styles.emblems}>
+          <Image
+            source={require('@assets/images/rael-posture.png')}
+            style={styles.rael}
+            contentFit="contain"
+            contentPosition="left"
+            accessibilityLabel={f.t('common.rael')}
+          />
+          <Image source={require('@assets/images/symbole.png')} style={styles.symbol} contentFit="contain" accessible={false} />
+        </View>
 
-        <AppText variant="overline" align="center" style={styles.day}>
-          {f.t('home.day')}
-        </AppText>
-        <GoldRule>
-          <AppText variant="display" accessibilityLabel={`11 ${f.t('home.hourSuffix')}`}>
-            11
-            <AppText variant="display" style={styles.suffix}>
-              {f.t('home.hourSuffix')}
-            </AppText>
+        {/* Titre : trois lignes, un seul rythme vertical. */}
+        <View style={styles.title} accessibilityRole="header">
+          <AppText variant="overline" align="center" style={styles.day}>
+            {f.t('home.day')}
           </AppText>
-        </GoldRule>
-        <AppText variant="title" align="center" style={styles.japan} accessibilityRole="header">
-          {f.t('home.japan')}
-        </AppText>
+          <GoldRule width={36}>
+            <View style={styles.hourRow} accessible accessibilityLabel={`11 ${f.t('home.hourSuffix')}`}>
+              <AppText variant="display" style={styles.hour}>
+                11
+              </AppText>
+              <AppText variant="display" style={styles.suffix}>
+                {f.t('home.hourSuffix')}
+              </AppText>
+            </View>
+          </GoldRule>
+          <AppText variant="title" align="center" style={styles.japan}>
+            {f.t('home.japan')}
+          </AppText>
+        </View>
         <View style={styles.subtitles}>
           <AppText variant="callout" color="gold" align="center" style={styles.subtitle}>
             {f.t('home.subtitle')}
@@ -104,11 +113,21 @@ export default function JapanScreen() {
 
 const styles = StyleSheet.create({
   hero: { paddingBottom: spacing.sm },
-  rael: { position: 'absolute', left: -spacing.md, width: 100, height: 72, ...imageGlow.goldSoft },
-  symbol: { position: 'absolute', right: 0, width: 52, height: 52, ...imageGlow.gold },
-  day: { letterSpacing: 7, fontSize: 17, marginBottom: -spacing.xs },
-  suffix: { fontSize: 44 },
-  japan: { letterSpacing: 9, marginTop: spacing.sm },
+  emblems: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: EMBLEM_HEIGHT,
+  },
+  // Même hauteur visuelle : la photo (plus large que haute) et le symbole (carré).
+  rael: { height: EMBLEM_HEIGHT, width: EMBLEM_HEIGHT * RAEL_RATIO },
+  symbol: { height: EMBLEM_HEIGHT - spacing.sm, width: EMBLEM_HEIGHT - spacing.sm },
+  title: { alignItems: 'center', marginTop: spacing.lg, gap: spacing.xs },
+  day: { letterSpacing: 7, fontSize: 16, lineHeight: 20 },
+  hourRow: { flexDirection: 'row', alignItems: 'baseline' },
+  hour: { fontSize: 76, lineHeight: 80 },
+  suffix: { fontSize: 40, lineHeight: 80, marginLeft: spacing.xxs },
+  japan: { letterSpacing: 9 },
   subtitles: { marginTop: spacing.lg, marginBottom: spacing.xl, gap: spacing.xxs },
   subtitle: { letterSpacing: 1.6 },
   card: { alignItems: 'stretch', gap: spacing.xs, paddingVertical: spacing.xl },
