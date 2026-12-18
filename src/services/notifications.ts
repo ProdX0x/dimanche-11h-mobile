@@ -32,7 +32,7 @@ export async function requestPermission(): Promise<PermissionState> {
   return status === 'granted' ? 'granted' : status === 'denied' ? 'denied' : 'undetermined';
 }
 
-async function ensureAndroidChannel(name = 'Dimanche 11h'): Promise<void> {
+async function ensureAndroidChannel(name = 'Love Contact'): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL, {
     name,
