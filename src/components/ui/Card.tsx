@@ -1,30 +1,35 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { StyleSheet, type ViewProps } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
+import { GlassSurface } from './GlassSurface';
 
 type CardVariant = 'default' | 'live' | 'rael';
 
-export interface CardProps extends ViewProps {
+export interface CardProps extends Pick<ViewProps, 'style' | 'testID'> {
   variant?: CardVariant;
   children: ReactNode;
 }
 
-/** Carte translucide à liseré doré : la forme de base de l'app. */
-export function Card({ variant = 'default', style, children, ...rest }: CardProps) {
+/** Carte en verre natif (Liquid Glass sur iOS 26) à liseré doré : la forme de base de l'app. */
+export function Card({ variant = 'default', style, testID, children }: CardProps) {
   return (
-    <View {...rest} style={[styles.card, variant === 'live' && styles.live, variant === 'rael' && styles.rael, style]}>
+    <GlassSurface
+      testID={testID}
+      tint={variant === 'live' ? colors.glassTintLive : colors.glassTint}
+      style={[styles.card, variant === 'live' && styles.live, variant === 'rael' && styles.rael, style]}
+    >
       {children}
-    </View>
+    </GlassSurface>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.card,
     borderColor: colors.cardBorder,
     borderWidth: StyleSheet.hairlineWidth * 2,
     borderRadius: radius.card,
+    borderCurve: 'continuous',
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.lg + spacing.xs,
   },

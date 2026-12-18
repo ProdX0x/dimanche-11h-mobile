@@ -1,17 +1,40 @@
-# Fabrique l'app iOS dans le cloud et l'envoie sur TestFlight (lancement manuel depuis expo.dev).
-name: iOS vers TestFlight
+# Qualité d'abord : l'app est testée de bout en bout sur simulateur iPhone (Maestro).
+# Si un seul scénario échoue, rien ne part sur TestFlight.
+# Lancement : manuel depuis expo.dev, ou `eas workflow:run testflight.yml`.
+name: iOS vers TestFlight (tests obligatoires)
 
 on:
   workflow_dispatch: {}
 
 jobs:
+  build_ios_simulator:
+    name: Compilation pour simulateur iPhone
+    type: build
+    params:
+      platform: ios
+      profile: e2e-test
+
+  e2e_ios:
+    name: Tests de bout en bout (iPhone)
+    needs: [build_ios_simulator]
+    type: maestro
+    params:
+      build_id: ${{ needs.build_ios_simulator.outputs.build_id }}
+      flow_path: .maestro
+      retries: 1
+      record_screen: true
+
   build_ios:
+    name: Compilation App Store
+    needs: [e2e_ios]
     type: build
     params:
       platform: ios
       profile: production
+
   submit_ios:
-    type: submit
+    name: Envoi TestFlight
     needs: [build_ios]
+    type: submit
     params:
       build_id: ${{ needs.build_ios.outputs.build_id }}

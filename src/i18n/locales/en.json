@@ -71,6 +71,7 @@
     "title": "Settings",
     "lead": "Your language, notifications and reminders.",
     "language": "Language",
+    "languageDevice": "Phone language",
     "myContact": "My local contact",
     "myContactHint": "Sunday 11:00 where I am: “it’s time”",
     "withRael": "Be with Raël",

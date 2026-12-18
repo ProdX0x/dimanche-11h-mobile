@@ -25,6 +25,9 @@ const UPCOMING_MAX = 6;
 const MESSAGE_YEAR = 1973;
 
 /** Réglages : langue, notifications, rappels et méditation. */
+/** Valeur du sélecteur qui laisse le téléphone décider de la langue. */
+const DEVICE_LANGUAGE = 'device';
+
 export default function SettingsScreen() {
   const now = useNow(30_000);
   const f = useFormat();
@@ -54,13 +57,16 @@ export default function SettingsScreen() {
         <SettingRow
           title={f.t('settings.language')}
           control={
-            <OptionPicker<Language>
+            <OptionPicker<Language | typeof DEVICE_LANGUAGE>
               compact
               title={f.t('settings.language')}
-              options={LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }))}
-              value={f.lang}
+              options={[
+                { value: DEVICE_LANGUAGE, label: f.t('settings.languageDevice') },
+                ...LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] })),
+              ]}
+              value={settings.language ?? DEVICE_LANGUAGE}
               onChange={(l) => {
-                update({ language: l });
+                update({ language: l === DEVICE_LANGUAGE ? null : l });
                 stat('langue', l);
               }}
               closeLabel={f.t('common.close')}

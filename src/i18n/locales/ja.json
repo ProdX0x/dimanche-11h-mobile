@@ -71,6 +71,7 @@
     "title": "設定",
     "lead": "言語・通知・リマインダー。",
     "language": "言語",
+    "languageDevice": "端末の言語",
     "myContact": "地元のコンタクト",
     "myContactHint": "私の場所で日曜11:00：「その時です」",
     "withRael": "ラエルと共に",

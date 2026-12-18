@@ -1,3 +1,4 @@
+import { describe, expect, it } from '@jest/globals';
 import en from '../locales/en.json';
 import es from '../locales/es.json';
 import fr from '../locales/fr.json';

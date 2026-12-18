@@ -71,6 +71,7 @@
     "title": "설정",
     "lead": "언어, 알림, 리마인더.",
     "language": "언어",
+    "languageDevice": "기기 언어",
     "myContact": "나의 현지 콘택트",
     "myContactHint": "내가 있는 곳 일요일 11:00: “지금입니다”",
     "withRael": "라엘과 함께",

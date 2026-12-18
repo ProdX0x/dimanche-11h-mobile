@@ -1,0 +1,24 @@
+# La barre d'onglets native ouvre chaque écran.
+appId: com.prodx0x.lovecontact
+name: Navigation par onglets
+---
+- launchApp
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 20000
+- tapOn: Live
+- assertVisible: Right now
+- takeScreenshot: 02-en-direct
+- tapOn: My time
+- assertVisible: My local contact
+- takeScreenshot: 03-chez-moi
+- tapOn: World
+- assertVisible: Where is it 11:00 this Sunday?
+- takeScreenshot: 04-le-monde
+- tapOn:
+    text: Settings
+    index: 0
+- assertVisible: Your language, notifications and reminders.
+- takeScreenshot: 05-reglages
+- tapOn: Japan
+- assertVisible: JAPAN

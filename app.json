@@ -42,7 +42,27 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-localization",
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "fr",
+              "en",
+              "es",
+              "ja",
+              "ko"
+            ],
+            "android": [
+              "fr",
+              "en",
+              "es",
+              "ja",
+              "ko"
+            ]
+          }
+        }
+      ],
       "expo-sharing",
       "expo-web-browser",
       [
@@ -67,7 +87,8 @@
           "backgroundColor": "#060d2b"
         }
       ],
-      "expo-image"
+      "expo-image",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true

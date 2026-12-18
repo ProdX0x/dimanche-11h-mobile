@@ -1,3 +1,4 @@
+import { beforeAll, describe, expect, it } from '@jest/globals';
 import { createInstance } from 'i18next';
 
 import fr from '@/i18n/locales/fr.json';

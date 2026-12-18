@@ -31,6 +31,12 @@ export const colors = {
   cardStrong: 'rgba(20,34,84,0.62)',
   cardBorder: 'rgba(226,178,92,0.32)',
   cardBorderStrong: 'rgba(226,178,92,0.45)',
+  /** Teinte posée sur le verre natif (Liquid Glass / flou système) : bleu nuit léger. */
+  glassTint: 'rgba(16,30,80,0.35)',
+  /** Teinte du verre pendant un contact en cours. */
+  glassTintLive: 'rgba(226,178,92,0.16)',
+  /** Fond des surfaces de verre quand aucun effet natif n'existe (anciens appareils). */
+  glassFallback: 'rgba(20,34,84,0.72)',
   divider: 'rgba(169,179,214,0.16)',
   chip: 'rgba(255,255,255,0.05)',
   chipBorder: 'rgba(169,179,214,0.28)',

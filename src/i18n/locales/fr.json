@@ -71,6 +71,7 @@
     "title": "Réglages",
     "lead": "Ta langue, tes notifications et tes rappels.",
     "language": "Langue",
+    "languageDevice": "Langue du téléphone",
     "myContact": "Mon contact local",
     "myContactHint": "Dimanche 11h00 chez moi : « c’est le moment »",
     "withRael": "Être avec Raël",

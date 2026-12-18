@@ -71,6 +71,7 @@ export default function WorldScreen() {
         clearButtonMode="while-editing"
         returnKeyType="search"
         accessibilityLabel={f.t('world.search')}
+        testID="world-search"
         style={styles.search}
       />
       <AppText variant="caption" color="muted" style={styles.legend}>

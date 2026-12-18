@@ -1,0 +1,23 @@
+# Langue : suit le téléphone par défaut, peut être choisie dans l'app, puis rendue au téléphone.
+appId: com.prodx0x.lovecontact
+name: Changement de langue
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 20000
+- tapOn:
+    text: Settings
+    index: 0
+- tapOn: Phone language
+- tapOn: Français
+- extendedWaitUntil:
+    visible: Réglages
+    timeout: 5000
+- assertVisible: Japon
+- tapOn: Français
+- tapOn: Langue du téléphone
+- extendedWaitUntil:
+    visible: Settings
+    timeout: 5000

@@ -1,0 +1,13 @@
+# Ouverture à froid : l'accueil Japon s'affiche avec l'heure locale du prochain contact.
+# Les simulateurs de test sont en anglais : l'app doit suivre la langue du téléphone.
+appId: com.prodx0x.lovecontact
+name: Accueil Japon
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 20000
+- assertVisible: Telepathic contact with the Elohim
+- assertVisible: Share my time
+- takeScreenshot: 01-accueil

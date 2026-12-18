@@ -71,6 +71,7 @@
     "title": "Ajustes",
     "lead": "Tu idioma, tus notificaciones y tus recordatorios.",
     "language": "Idioma",
+    "languageDevice": "Idioma del teléfono",
     "myContact": "Mi contacto local",
     "myContactHint": "Domingo 11:00 donde estoy: «es el momento»",
     "withRael": "Estar con Raël",

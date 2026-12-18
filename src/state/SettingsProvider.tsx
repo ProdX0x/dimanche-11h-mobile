@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLocales } from 'expo-localization';
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { getCity } from '@/domain/cities';
-import i18n, { detectDeviceLanguage } from '@/i18n';
+import i18n, { pickLanguage } from '@/i18n';
 import { isLanguage } from '@/i18n/languages';
 import { DEFAULT_SETTINGS, type Settings } from './settings';
 
@@ -40,9 +41,14 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       .finally(() => setReady(true));
   }, []);
 
+  // Langue choisie dans l'app, sinon celle du téléphone. useLocales() se met à jour
+  // quand l'utilisateur change la langue du système ou celle de l'app (Réglages iOS /
+  // Android 13+) : l'interface suit en direct, sans redémarrage.
+  const deviceLocales = useLocales();
+  const deviceLanguage = pickLanguage(deviceLocales);
   useEffect(() => {
-    void i18n.changeLanguage(settings.language ?? detectDeviceLanguage());
-  }, [settings.language]);
+    void i18n.changeLanguage(settings.language ?? deviceLanguage);
+  }, [settings.language, deviceLanguage]);
 
   useEffect(() => {
     if (ready) AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(settings)).catch(() => undefined);

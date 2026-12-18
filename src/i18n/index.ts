@@ -1,4 +1,4 @@
-import { getLocales } from 'expo-localization';
+import { type Locale, getLocales } from 'expo-localization';
 import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
@@ -17,13 +17,18 @@ export const resources = {
   ko: { translation: ko },
 } as const;
 
-/** Première langue du téléphone que l'app connaît, sinon le français. */
-export function detectDeviceLanguage(): Language {
-  for (const locale of getLocales()) {
+/** Première langue de la liste que l'app connaît, sinon le français. */
+export function pickLanguage(locales: readonly Locale[]): Language {
+  for (const locale of locales) {
     const code = locale.languageCode?.toLowerCase();
     if (isLanguage(code)) return code;
   }
   return DEFAULT_LANGUAGE;
+}
+
+/** Langue du téléphone (ou celle choisie pour l'app dans les Réglages du système). */
+export function detectDeviceLanguage(): Language {
+  return pickLanguage(getLocales());
 }
 
 const i18n = createInstance();

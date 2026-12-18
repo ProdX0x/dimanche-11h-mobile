@@ -71,7 +71,7 @@ export function OptionPicker<T extends string>({
         </Svg>
       </Pressable>
 
-      <Modal visible={open} animationType="slide" transparent onRequestClose={close}>
+      <Modal visible={open} animationType="slide" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
         <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={closeLabel} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
           <View style={styles.sheetHead}>

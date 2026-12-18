@@ -1,10 +1,9 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EarthHorizon } from '@/components/EarthHorizon';
-import { AppText, Button, Card, GoldRule, GoldText, Screen } from '@/components/ui';
+import { AppText, Button, Card, GoldRule, GoldText, Screen, useContentTopInset } from '@/components/ui';
 import { JAPAN_TIME_ZONE, isLive, nextSundayContact } from '@/domain/time';
 import { useHome } from '@/hooks/useHome';
 import { useMeditationAvailable } from '@/hooks/useMeditationAvailable';
@@ -16,7 +15,7 @@ import { imageGlow, spacing } from '@/theme';
 /** Accueil : le dimanche 11h au Japon, et l'heure que ce sera chez moi. */
 export default function JapanScreen() {
   const now = useNow();
-  const insets = useSafeAreaInsets();
+  const contentTop = useContentTopInset();
   const f = useFormat();
   const home = useHome();
   const showMeditation = useMeditationAvailable(now);
@@ -27,16 +26,16 @@ export default function JapanScreen() {
 
   return (
     <Screen edgeToEdgeTop>
-      <View style={[styles.hero, { paddingTop: insets.top + spacing.xxxl }]}>
+      <View style={[styles.hero, { paddingTop: contentTop + spacing.xxxl }]}>
         <Image
           source={require('@assets/images/rael-posture.png')}
-          style={[styles.rael, { top: insets.top + spacing.sm }]}
+          style={[styles.rael, { top: contentTop + spacing.sm }]}
           contentFit="contain"
           accessibilityLabel={f.t('common.rael')}
         />
         <Image
           source={require('@assets/images/symbole.png')}
-          style={[styles.symbol, { top: insets.top + spacing.xl }]}
+          style={[styles.symbol, { top: contentTop + spacing.xl }]}
           contentFit="contain"
           accessible={false}
         />

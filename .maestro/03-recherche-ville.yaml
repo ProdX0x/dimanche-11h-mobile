@@ -1,0 +1,19 @@
+# Recherche d'une ville dans « Le monde ».
+appId: com.prodx0x.lovecontact
+name: Recherche de ville
+---
+- launchApp
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 20000
+- tapOn: World
+- tapOn:
+    id: world-search
+- inputText: Tokyo
+- assertVisible: Tokyo
+- hideKeyboard
+- tapOn:
+    id: world-search
+- eraseText: 10
+- inputText: zzzz
+- assertVisible: No matching city.
