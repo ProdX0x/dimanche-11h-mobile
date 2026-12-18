@@ -11,7 +11,7 @@ name: Recherche de ville
     id: world-search
 - inputText: Tokyo
 - assertVisible: Tokyo
-- hideKeyboard
+- pressKey: Enter
 - tapOn:
     id: world-search
 - eraseText: 10

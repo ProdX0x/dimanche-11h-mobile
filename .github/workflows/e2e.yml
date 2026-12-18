@@ -14,9 +14,12 @@ on:
         type: boolean
         default: true
 
+permissions:
+  contents: write
+
 concurrency:
   group: e2e-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   EXPO_NO_TELEMETRY: '1'
@@ -61,6 +64,13 @@ jobs:
           script: |
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             maestro test .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android
+      - name: Publier les captures (branche captures/android) pour la revue du design
+        if: always()
+        run: |
+          mkdir -p /tmp/captures && find maestro-android . -maxdepth 4 -name '*.png' -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
+          cd /tmp/captures && git init -q -b captures/android && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures android ${{ github.sha }}" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/android
       - name: Captures et rapport
         if: always()
         uses: actions/upload-artifact@v4
@@ -108,6 +118,13 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
           maestro --device "$UDID" test .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios
+      - name: Publier les captures (branche captures/ios) pour la revue du design
+        if: always()
+        run: |
+          mkdir -p /tmp/captures && find maestro-ios . -maxdepth 4 -name '*.png' -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
+          cd /tmp/captures && git init -q -b captures/ios && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures ios ${{ github.sha }}" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/ios
       - name: Captures et rapport
         if: always()
         uses: actions/upload-artifact@v4

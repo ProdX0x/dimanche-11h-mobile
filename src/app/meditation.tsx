@@ -13,7 +13,7 @@ import { AppText, Button, StarrySky } from '@/components/ui';
 import { useFormat } from '@/i18n/useFormat';
 import { stat } from '@/services/stats';
 import { useSettings } from '@/state/SettingsProvider';
-import { colors, gradients, imageGlow, motion, spacing } from '@/theme';
+import { colors, gradients, motion, spacing } from '@/theme';
 
 type Phase = 'voice' | 'contact' | 'finished';
 const KEEP_AWAKE_TAG = 'meditation';
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   closeText: { color: colors.muted, opacity: 0.5 },
   center: { width: HALO, height: HALO, alignItems: 'center', justifyContent: 'center' },
   halo: { position: 'absolute', width: HALO, height: HALO },
-  symbol: { width: HALO * 0.38, height: HALO * 0.38, ...imageGlow.gold },
+  symbol: { width: HALO * 0.38, height: HALO * 0.38 },
   text: { marginTop: spacing.xl + spacing.xs, paddingHorizontal: spacing.xl + spacing.xs, minHeight: 56, letterSpacing: 1 },
   back: { marginTop: spacing.lg + spacing.xs, minWidth: 200 },
   rael: { position: 'absolute', width: 96, height: 70, opacity: 0.55 },

@@ -1,4 +1,4 @@
-import { type ImageStyle, Platform, type ViewStyle } from 'react-native';
+import type { ViewStyle } from 'react-native';
 import { colors } from './colors';
 
 /** Halos et ombres réutilisables. */
@@ -16,15 +16,6 @@ export const glow = {
     shadowOffset: { width: 0, height: 0 },
   },
 } as const satisfies Record<string, ViewStyle>;
-
-/**
- * Halo autour d'une image détourée : seul iOS suit la transparence de l'image.
- * Ailleurs, l'ombre dessinerait un carré : on s'en passe.
- */
-export const imageGlow = {
-  gold: Platform.select<ImageStyle>({ ios: { ...glow.gold }, default: {} }),
-  goldSoft: Platform.select<ImageStyle>({ ios: { ...glow.goldSoft }, default: {} }),
-};
 
 /** Durées d'animation (ms). */
 export const motion = {
