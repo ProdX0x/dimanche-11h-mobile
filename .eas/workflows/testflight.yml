@@ -1,0 +1,17 @@
+# Fabrique l'app iOS dans le cloud et l'envoie sur TestFlight (lancement manuel depuis expo.dev).
+name: iOS vers TestFlight
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build_ios:
+    type: build
+    params:
+      platform: ios
+      profile: production
+  submit_ios:
+    type: submit
+    needs: [build_ios]
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}

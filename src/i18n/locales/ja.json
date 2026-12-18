@@ -1,0 +1,161 @@
+{
+  "tabs": {
+    "japan": "日本",
+    "live": "ライブ",
+    "myContact": "私の時刻",
+    "world": "世界",
+    "settings": "設定"
+  },
+  "home": {
+    "day": "日曜日",
+    "hourSuffix": "時",
+    "japan": "日本",
+    "subtitle": "エロヒムとのテレパシー・コンタクト",
+    "reference": "預言者ラエルが日本にいるため、日本が基準です",
+    "atYourPlace": "あなたの場所では",
+    "atCity": "{{city}}では",
+    "nowWithRael": "ラエルと共に、その時です",
+    "footerLine1": "そして毎週日曜",
+    "footerLine2": "現地時刻の11:00に。",
+    "anniversaryTitle": "12月13日：メッセージの記念日",
+    "anniversaryText": "{{years}}年前の1973年12月13日、ラエルはエロヒムと出会いました。",
+    "discoverMessage": "メッセージを知る"
+  },
+  "share": {
+    "title": "自分の時刻をシェア",
+    "story": "ストーリー",
+    "square": "正方形",
+    "share": "シェア",
+    "message": "日本が日曜11:00のとき、私の場所では{{time}}です。あなたの時刻はこちら："
+  },
+  "live": {
+    "title": "今この瞬間",
+    "lead": "金色の帯は、今まさに日曜11:00の場所を示します。コンタクト中の都市が光ります。",
+    "inContactNow": "今コンタクト中の都市",
+    "nobodyNow": "今コンタクト中の場所はありません。次のコンタクト：{{countdown}}。",
+    "upcoming": "次のコンタクト",
+    "yourTime": "あなたの時刻",
+    "remaining": "残り{{minutes}}分",
+    "replay": "日曜の波を再生",
+    "backToLive": "ライブに戻る",
+    "clock": "あなたの時刻：{{date}} {{time}}",
+    "badgeLive": "ライブ",
+    "badgeReplay": "シミュレーション",
+    "legend": "輪のある点：次にコンタクトする都市・金色：今コンタクト中"
+  },
+  "myContact": {
+    "title": "地元のコンタクト",
+    "lead": "そして毎週日曜、どこにいても現地時刻の11:00。",
+    "japanAtThatMoment": "その瞬間、日本は{{time}}（{{date}}）です。",
+    "myCity": "私の都市",
+    "automatic": "自動",
+    "automaticCity": "自動：{{city}}",
+    "itsTime": "その時です"
+  },
+  "world": {
+    "title": "今週の日曜11:00はどこ？",
+    "lead": "どの国の現地コンタクトにも参加できます。都市をタップするとフォローして通知を受け取れます。",
+    "tabWave": "世界一周",
+    "tabJapan": "日本の11:00に",
+    "search": "都市や国を検索",
+    "legendWave": "左：あなたの時刻 · 右：日曜11:00を迎える都市",
+    "legendWaveCity": "左：{{city}}の時刻 · 右：日曜11:00を迎える都市",
+    "legendJapan": "日本が日曜11:00のとき、各地は…",
+    "nowLive": "今、{{cities}}は日曜11:00です。",
+    "nowNext": "次の日曜11:00：{{cities}}、{{countdown}}。",
+    "andOthers": " ほか{{count}}都市",
+    "ongoing": "進行中、参加しましょう",
+    "empty": "該当する都市がありません。"
+  },
+  "settings": {
+    "title": "設定",
+    "lead": "言語・通知・リマインダー。",
+    "language": "言語",
+    "myContact": "地元のコンタクト",
+    "myContactHint": "私の場所で日曜11:00：「その時です」",
+    "withRael": "ラエルと共に",
+    "withRaelHint": "日本の日曜11:00、あなたの場所では{{time}}",
+    "countries": "参加する国",
+    "countriesHint": "各地の日曜11:00を、あなたの時刻で",
+    "noCity": "都市が選ばれていません。「世界一周」で都市をタップするか、ここで追加してください。",
+    "addCity": "都市を追加…",
+    "notifyMe": "通知のタイミング",
+    "noReminder": "有効な通知はありません。",
+    "planetary": "地球規模のコンタクト",
+    "planetaryHint": "毎月第1日曜日、日本の21:00、あなたの場所では{{time}}",
+    "upcomingReminders": "次のリマインダー",
+    "advance": {
+      "m0": "ちょうどの時刻",
+      "m5": "5分前",
+      "m10": "10分前",
+      "m15": "15分前",
+      "m30": "30分前",
+      "m60": "1時間前"
+    }
+  },
+  "notifications": {
+    "intro": "通知をオンにすると、アプリを閉じていても知らせが届きます。",
+    "disable": "通知をオフにする",
+    "enable": "通知をオンにする",
+    "denied": "通知が拒否されました。スマホの設定で許可できます。",
+    "error": "現在オンにできません。少し後でもう一度お試しください。",
+    "withRael": "ラエルと共に",
+    "itsTime": "{{title}}：その時です",
+    "soon": "{{title}}まであと{{delay}}",
+    "soonBody": "あなたの場所では{{time}}です。",
+    "localBody": "あなたの場所で日曜11:00：その時です。",
+    "japanBody": "日本は日曜11:00です。",
+    "cityBody": "{{city}}は日曜11:00です。",
+    "enabled": "通知はオンです。アプリを閉じていても届きます。",
+    "openSettings": "端末の設定を開く"
+  },
+  "common": {
+    "close": "閉じる",
+    "rael": "ラエル",
+    "version": "バージョン {{version}}"
+  },
+  "time": {
+    "dayBefore": "前日",
+    "dayAfter": "翌日",
+    "separator": ":",
+    "oneHour": "1時間",
+    "minutes": "{{count}}分",
+    "countdown": {
+      "days": "あと{{days}}日{{hours}}時間{{minutes}}分",
+      "hours": "あと{{hours}}時間{{minutes}}分{{seconds}}秒",
+      "minutes": "あと{{minutes}}分{{seconds}}秒"
+    }
+  },
+  "planetary": {
+    "tag": "月に一度",
+    "title": "地球規模のコンタクト",
+    "lead": "毎月第1日曜日、預言者ラエルが暮らす日本の21時に、地球上のどこにいても、私たちは同じ瞬間にエロヒムとコンタクトします。",
+    "leadLive": "月に一度、第1日曜日の日本の21時に、預言者ラエルがライブで登場します。地球上のどこにいても、私たちは同じ瞬間に彼と共にいます。",
+    "atYourPlace": "あなたの場所では",
+    "japanTime": "預言者ラエルが暮らす日本の21:00",
+    "now": "今この瞬間、世界中がラエルと共にエロヒムとコンタクトしています",
+    "nowLive": "ラエルとライブで：世界中がひとつに",
+    "invite": "友だちを招待する",
+    "inviteMessage": "地球規模のコンタクト：{{date}}、預言者ラエルが暮らす日本の21時に、大勢の私たちが同じ瞬間にエロヒムとコンタクトします。あなたの場所では{{time}}です。ご一緒に！",
+    "inviteMessageLive": "預言者ラエルとのライブ・地球規模のコンタクト：{{date}}、日本の21時。あなたの場所では{{time}}です。ご一緒に！",
+    "copied": "招待文をコピーしました。好きな所に貼り付けられます。",
+    "notificationBody": "地球上のどこにいても、ラエルと共にエロヒムとコンタクトしています。",
+    "notificationBodyLive": "ラエルがライブ中です：世界中とつながりましょう。",
+    "watchLive": "ライブを見る",
+    "thisSunday": "今度の日曜日は地球規模のコンタクトも：あなたの場所では{{time}}"
+  },
+  "meditation": {
+    "enter": "瞑想を始める",
+    "settle": "楽な姿勢で、目を閉じてください。",
+    "inContact": "コンタクトの時間です。",
+    "finished": "コンタクトが終わりました。",
+    "back": "戻る",
+    "title": "瞑想",
+    "duration": "コンタクトの長さ",
+    "durationHint": "ガイドの声のあとに",
+    "start": "始める",
+    "minutes": "{{count}}分",
+    "keepAwake": "画面をつけたままにする",
+    "keepAwakeHint": "瞑想のあいだ"
+  }
+}

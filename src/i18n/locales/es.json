@@ -1,0 +1,161 @@
+{
+  "tabs": {
+    "japan": "Japón",
+    "live": "Directo",
+    "myContact": "Mi hora",
+    "world": "El mundo",
+    "settings": "Ajustes"
+  },
+  "home": {
+    "day": "DOMINGO",
+    "hourSuffix": "H",
+    "japan": "JAPÓN",
+    "subtitle": "Contacto telepático con los Elohim",
+    "reference": "Japón es la referencia, porque el Profeta Raël está allí",
+    "atYourPlace": "Donde estás, serán las",
+    "atCity": "En {{city}}, serán las",
+    "nowWithRael": "Es el momento, con Raël",
+    "footerLine1": "Y las 11:00",
+    "footerLine2": "hora local cada domingo.",
+    "anniversaryTitle": "13 de diciembre: aniversario del Mensaje",
+    "anniversaryText": "Hace {{years}} años, el 13 de diciembre de 1973, Raël conoció a los Elohim.",
+    "discoverMessage": "Descubrir el Mensaje"
+  },
+  "share": {
+    "title": "Compartir mi hora",
+    "story": "Historia",
+    "square": "Cuadrado",
+    "share": "Compartir",
+    "message": "Cuando es domingo 11:00 en Japón, serán las {{time}} para mí. Encuentra tu hora:"
+  },
+  "live": {
+    "title": "Ahora mismo",
+    "lead": "La franja dorada muestra dónde es domingo 11:00 ahora mismo. Las ciudades en contacto se iluminan.",
+    "inContactNow": "Ciudades en contacto ahora",
+    "nobodyNow": "Nadie está en contacto ahora. Próximo contacto {{countdown}}.",
+    "upcoming": "Próximos contactos",
+    "yourTime": "tu hora",
+    "remaining": "quedan {{minutes}} min",
+    "replay": "Ver la ola del domingo",
+    "backToLive": "Volver al directo",
+    "clock": "Tu hora: {{date}} {{time}}",
+    "badgeLive": "En directo",
+    "badgeReplay": "Simulación",
+    "legend": "Punto con aro: próximas ciudades en contacto · dorado: en contacto ahora"
+  },
+  "myContact": {
+    "title": "Mi contacto local",
+    "lead": "Y cada domingo, las 11:00 hora local, estés donde estés.",
+    "japanAtThatMoment": "En ese momento, serán las {{time}} en Japón ({{date}}).",
+    "myCity": "Mi ciudad",
+    "automatic": "Automático",
+    "automaticCity": "Automático: {{city}}",
+    "itsTime": "Es el momento"
+  },
+  "world": {
+    "title": "¿Dónde son las 11:00 este domingo?",
+    "lead": "Únete al contacto local de cualquier país. Toca una ciudad para seguirla y recibir su recordatorio.",
+    "tabWave": "La vuelta al mundo",
+    "tabJapan": "A las 11:00 en Japón",
+    "search": "Buscar una ciudad o un país",
+    "legendWave": "Tu hora a la izquierda · ciudades donde será domingo 11:00 a la derecha",
+    "legendWaveCity": "Hora en {{city}} a la izquierda · ciudades donde será domingo 11:00 a la derecha",
+    "legendJapan": "Cuando es domingo 11:00 en Japón, son las…",
+    "nowLive": "Ahora mismo es domingo 11:00 en {{cities}}.",
+    "nowNext": "Próximo domingo 11:00: {{cities}}, {{countdown}}.",
+    "andOthers": " y {{count}} ciudades más",
+    "ongoing": "En curso, únete",
+    "empty": "Ninguna ciudad coincide."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "lead": "Tu idioma, tus notificaciones y tus recordatorios.",
+    "language": "Idioma",
+    "myContact": "Mi contacto local",
+    "myContactHint": "Domingo 11:00 donde estoy: «es el momento»",
+    "withRael": "Estar con Raël",
+    "withRaelHint": "Domingo 11:00 en Japón, es decir {{time}} para ti",
+    "countries": "Los países a los que me uno",
+    "countriesHint": "Su domingo 11:00, con tu propia hora",
+    "noCity": "Ninguna ciudad elegida. Toca una ciudad en «La vuelta al mundo» o añádela aquí.",
+    "addCity": "Añadir una ciudad…",
+    "notifyMe": "Avisarme",
+    "noReminder": "Ningún recordatorio activo.",
+    "planetary": "Contacto planetario",
+    "planetaryHint": "1er domingo del mes, 21:00 en Japón, es decir {{time}} para ti",
+    "upcomingReminders": "Tus próximos recordatorios",
+    "advance": {
+      "m0": "a la hora exacta",
+      "m5": "5 min antes",
+      "m10": "10 min antes",
+      "m15": "15 min antes",
+      "m30": "30 min antes",
+      "m60": "1 h antes"
+    }
+  },
+  "notifications": {
+    "intro": "Activa las notificaciones para recibir el aviso incluso con la app cerrada.",
+    "disable": "Desactivar las notificaciones",
+    "enable": "Activar las notificaciones",
+    "denied": "Notificaciones rechazadas. Puedes permitirlas en los ajustes del teléfono.",
+    "error": "No se pudo activar ahora. Inténtalo un poco más tarde.",
+    "withRael": "Con Raël",
+    "itsTime": "{{title}}: es el momento",
+    "soon": "{{title}} en {{delay}}",
+    "soonBody": "A las {{time}} donde estás.",
+    "localBody": "Domingo 11:00 donde estás: es el momento.",
+    "japanBody": "Es domingo 11:00 en Japón.",
+    "cityBody": "Es domingo 11:00 en {{city}}.",
+    "enabled": "Notificaciones activadas: llegan incluso con la app cerrada.",
+    "openSettings": "Abrir los ajustes del teléfono"
+  },
+  "common": {
+    "close": "Cerrar",
+    "rael": "Raël",
+    "version": "Versión {{version}}"
+  },
+  "time": {
+    "dayBefore": "la víspera",
+    "dayAfter": "el día siguiente",
+    "separator": ":",
+    "oneHour": "1 h",
+    "minutes": "{{count}} min",
+    "countdown": {
+      "days": "en {{days}} d {{hours}} h {{minutes}} min",
+      "hours": "en {{hours}} h {{minutes}} min {{seconds}} s",
+      "minutes": "en {{minutes}} min {{seconds}} s"
+    }
+  },
+  "planetary": {
+    "tag": "Una vez al mes",
+    "title": "Contacto planetario",
+    "lead": "El primer domingo de cada mes, a las 21h en Japón, donde vive el Profeta Raël, todos estamos en contacto con los Elohim en el mismo instante, en toda la Tierra.",
+    "leadLive": "Una vez al mes, el primer domingo a las 21h en Japón, el Profeta Raël está en directo. En toda la Tierra, estamos con él en el mismo instante.",
+    "atYourPlace": "Para ti, será",
+    "japanTime": "21:00 en Japón, donde vive el Profeta Raël",
+    "now": "En este momento, el mundo entero está en contacto con los Elohim, con Raël",
+    "nowLive": "En directo con Raël: el mundo entero está reunido",
+    "invite": "Invitar a mis amigos",
+    "inviteMessage": "Contacto planetario: el {{date}}, a las 21h en Japón, donde vive el Profeta Raël, muchos de nosotros estaremos en contacto con los Elohim en el mismo instante. Para ti serán las {{time}}. ¡Únete!",
+    "inviteMessageLive": "Contacto planetario en directo con el Profeta Raël, el {{date}} a las 21h en Japón. Para ti serán las {{time}}. ¡Únete!",
+    "copied": "Invitación copiada, puedes pegarla donde quieras.",
+    "notificationBody": "En toda la Tierra, estamos en contacto con los Elohim, con Raël.",
+    "notificationBodyLive": "Raël está en directo: únete al mundo entero.",
+    "watchLive": "Ver en directo",
+    "thisSunday": "Este domingo también: contacto planetario a las {{time}} para ti"
+  },
+  "meditation": {
+    "enter": "Entrar en meditación",
+    "settle": "Acomódate, cierra los ojos.",
+    "inContact": "Estás en contacto.",
+    "finished": "El contacto ha terminado.",
+    "back": "Volver",
+    "title": "Meditación",
+    "duration": "Duración del contacto",
+    "durationHint": "Después de la voz guiada",
+    "start": "Empezar",
+    "minutes": "{{count}} min",
+    "keepAwake": "Pantalla siempre encendida",
+    "keepAwakeHint": "Durante la meditación"
+  }
+}
