@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
   subtitle: { letterSpacing: 1.2 },
   card: { alignItems: 'stretch', gap: spacing.xs, paddingVertical: spacing.xl },
   center: { alignItems: 'center' },
-  time: { marginTop: spacing.sm },
+  time: { marginTop: spacing.md },
   liveText: { fontWeight: '500' },
   share: { marginTop: spacing.md, alignSelf: 'center' },
   footer: { marginTop: spacing.xl, lineHeight: 26 },
