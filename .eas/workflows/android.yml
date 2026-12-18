@@ -1,31 +1,13 @@
-# Qualité d'abord : l'app est testée de bout en bout sur émulateur Android (Maestro)
-# avant la compilation pour Google Play. Lancement manuel depuis expo.dev.
-name: Android (tests obligatoires)
+# Compilation Google Play.
+# Règle : ne lancer qu'après le succès du workflow GitHub « Tests de bout en bout ».
+name: Android
 
 on:
   workflow_dispatch: {}
 
 jobs:
-  build_android_emulator:
-    name: Compilation pour émulateur Android
-    type: build
-    params:
-      platform: android
-      profile: e2e-test
-
-  e2e_android:
-    name: Tests de bout en bout (Android)
-    needs: [build_android_emulator]
-    type: maestro
-    params:
-      build_id: ${{ needs.build_android_emulator.outputs.build_id }}
-      flow_path: .maestro
-      retries: 1
-      record_screen: true
-
   build_android:
     name: Compilation Google Play
-    needs: [e2e_android]
     type: build
     params:
       platform: android

@@ -1,0 +1,113 @@
+# Tests de bout en bout sur VRAIS simulateurs (Maestro), gratuits sur GitHub Actions.
+# - Android : à chaque modification de main.
+# - iPhone : à la demande (avant chaque envoi TestFlight), le quota macOS étant limité.
+# Les captures de chaque écran sont gardées en artefacts pour la revue du design.
+name: Tests de bout en bout
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: Lancer aussi les tests iPhone
+        type: boolean
+        default: true
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  android:
+    name: Android (émulateur Pixel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Activer KVM (accélération de l'émulateur)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: npm ci
+      - name: Projet natif Android
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilation (release, sans serveur de développement)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - name: Installer Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Tests sur émulateur
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: |
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            maestro test .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android
+      - name: Captures et rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-captures
+          path: |
+            maestro-android
+            maestro-android.xml
+            *.png
+
+  ios:
+    name: iPhone (simulateur iPhone 16 Pro)
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Projet natif iOS
+        run: npx expo prebuild --platform ios
+      - name: Compilation pour simulateur (release)
+        run: |
+          xcodebuild -workspace ios/LoveContact.xcworkspace -scheme LoveContact \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -n 40
+      - name: Installer Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Tests sur simulateur
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in d.values() for x in r if x['name']=='iPhone 16 Pro'))")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
+          maestro --device "$UDID" test .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios
+      - name: Captures et rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-captures
+          path: |
+            maestro-ios
+            maestro-ios.xml
+            *.png

@@ -1,32 +1,14 @@
-# Qualité d'abord : l'app est testée de bout en bout sur simulateur iPhone (Maestro).
-# Si un seul scénario échoue, rien ne part sur TestFlight.
-# Lancement : manuel depuis expo.dev, ou `eas workflow:run testflight.yml`.
-name: iOS vers TestFlight (tests obligatoires)
+# Compilation App Store + envoi TestFlight.
+# Règle : ne lancer qu'après le succès du workflow GitHub « Tests de bout en bout »
+# (simulateurs iPhone et Android, gratuits) sur le même commit.
+name: iOS vers TestFlight
 
 on:
   workflow_dispatch: {}
 
 jobs:
-  build_ios_simulator:
-    name: Compilation pour simulateur iPhone
-    type: build
-    params:
-      platform: ios
-      profile: e2e-test
-
-  e2e_ios:
-    name: Tests de bout en bout (iPhone)
-    needs: [build_ios_simulator]
-    type: maestro
-    params:
-      build_id: ${{ needs.build_ios_simulator.outputs.build_id }}
-      flow_path: .maestro
-      retries: 1
-      record_screen: true
-
   build_ios:
     name: Compilation App Store
-    needs: [e2e_ios]
     type: build
     params:
       platform: ios
