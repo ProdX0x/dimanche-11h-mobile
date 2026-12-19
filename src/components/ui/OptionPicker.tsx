@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { normalize } from '@/domain/cities';
 import { colors, radius, spacing, touch, typography } from '@/theme';
 import { AppText } from './AppText';
+
+const IOS = Platform.OS === 'ios';
 
 export interface PickerOption<T extends string> {
   value: T;
@@ -71,9 +73,21 @@ export function OptionPicker<T extends string>({
         </Svg>
       </Pressable>
 
-      <Modal visible={open} animationType="slide" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
-        <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={closeLabel} />
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
+      {/* iOS : feuille native (glisser vers le bas pour fermer, toujours au-dessus du clavier).
+          Android : feuille du bas qui remonte avec le clavier. */}
+      <Modal
+        visible={open}
+        animationType="slide"
+        onRequestClose={close}
+        {...(IOS
+          ? { presentationStyle: 'pageSheet' as const }
+          : { transparent: true, statusBarTranslucent: true, navigationBarTranslucent: true })}
+      >
+        {IOS ? null : <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={closeLabel} />}
+        <KeyboardAvoidingView
+          behavior={IOS ? undefined : 'padding'}
+          style={[IOS ? styles.pageSheet : styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}
+        >
           <View style={styles.sheetHead}>
             <AppText variant="heading" color="goldLight" style={styles.sheetTitle}>
               {title}
@@ -100,12 +114,14 @@ export function OptionPicker<T extends string>({
             data={filtered}
             keyExtractor={(o) => o.value}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             initialNumToRender={20}
             renderItem={({ item }) => {
               const selected = item.value === value;
               return (
                 <Pressable
                   accessibilityRole="button"
+                  accessibilityLabel={item.sublabel ? `${item.label}, ${item.sublabel}` : item.label}
                   accessibilityState={{ selected }}
                   onPress={() => {
                     onChange(item.value);
@@ -125,7 +141,7 @@ export function OptionPicker<T extends string>({
               );
             }}
           />
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );
@@ -156,6 +172,7 @@ const styles = StyleSheet.create({
     borderColor: colors.cardBorder,
     paddingTop: spacing.lg,
   },
+  pageSheet: { flex: 1, backgroundColor: colors.backgroundRaised, paddingTop: spacing.xl },
   sheetHead: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xl, marginBottom: spacing.md },
   sheetTitle: { flex: 1 },
   search: {

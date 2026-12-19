@@ -14,12 +14,10 @@ name: Villes suivies dans Chez moi
 - tapOn: '.*Add a city.*'
 - tapOn: Search for a city or a country
 - inputText: Tokyo
-- tapOn:
-    text: Tokyo
-    index: 0
-- extendedWaitUntil:
-    visible: Swipe left to remove a city.
-    timeout: 5000
+- tapOn: 'Tokyo, Japan'
+- scrollUntilVisible:
+    element: Swipe left to remove a city.
+    direction: DOWN
 - takeScreenshot: 06-chez-moi-villes
 - swipe:
     from:
