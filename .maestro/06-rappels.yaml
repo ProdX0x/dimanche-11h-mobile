@@ -4,12 +4,15 @@ name: Rappels vérifiés et rappel test
 ---
 - launchApp:
     clearState: true
-    permissions:
-      notifications: allow
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
 - tapOn: Settings
+- tapOn: Turn on notifications
+# Alerte système d'iOS / d'Android.
+- tapOn:
+    text: Allow
+    optional: true
 - extendedWaitUntil:
     visible:
       id: reminder-status
