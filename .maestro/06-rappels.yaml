@@ -1,0 +1,27 @@
+# Réglages : les rappels sont réellement programmés dans le téléphone, et le rappel test part.
+appId: com.prodx0x.lovecontact
+name: Rappels vérifiés et rappel test
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 20000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible:
+      id: reminder-status
+      text: '.*reminders scheduled, until.*'
+    timeout: 10000
+- takeScreenshot: 07-reglages-rappels
+- scrollUntilVisible:
+    element:
+      id: reminder-test
+    direction: DOWN
+- tapOn:
+    id: reminder-test
+- extendedWaitUntil:
+    visible: '.*Test reminder in 5 seconds.*'
+    timeout: 5000

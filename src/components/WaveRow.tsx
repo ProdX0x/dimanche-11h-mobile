@@ -12,7 +12,7 @@ export interface WaveRowProps {
   now: number;
   /** Fuseau interne de l'utilisateur, pour afficher l'heure chez lui. */
   homeTimeZone: string;
-  /** « tour » = date courte + la veille/le lendemain ; « direct » = « chez toi · jour ». */
+  /** « tour » = « chez toi · date courte » + la veille/le lendemain ; « direct » = « chez toi · jour ». La grande heure dorée est toujours l'heure chez toi. */
   layout: 'tour' | 'direct';
   /** Texte quand le contact est en cours. */
   liveLabel?: string;
@@ -31,7 +31,9 @@ export function WaveRow({ wave, now, homeTimeZone, layout, liveLabel }: WaveRowP
       <View style={styles.timeCol}>
         <GoldText variant="time">{f.time(wave.start, homeTimeZone)}</GoldText>
         <AppText variant="caption" color="muted">
-          {layout === 'tour' ? f.shortDate(wave.start, homeTimeZone) : f.t('live.yourTime') + (sunday ? '' : ` · ${weekday}`)}
+          {layout === 'tour' || !sunday
+            ? `${f.t('live.yourTime')} · ${layout === 'tour' ? f.shortDate(wave.start, homeTimeZone) : weekday}`
+            : f.t('live.yourTime')}
         </AppText>
         {layout === 'tour' && relative ? (
           <AppText variant="caption" color="gold">

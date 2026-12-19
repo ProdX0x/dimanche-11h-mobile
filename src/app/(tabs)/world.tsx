@@ -119,7 +119,8 @@ export default function WorldScreen() {
               </AppText>
             ) : null}
           </View>
-          <GoldText variant="timeSmall">{f.clock(p.hour, p.minute)}</GoldText>
+          {/* Heure de la ville (pas la tienne) : en blanc, l'or est réservé à l'heure chez toi. */}
+          <AppText variant="timeSmall">{f.clock(p.hour, p.minute)}</AppText>
         </Card>
       );
     });

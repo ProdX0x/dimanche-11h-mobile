@@ -68,7 +68,7 @@ export function FollowedCities({ homeTimeZone, now }: { homeTimeZone: string; no
                       {f.time(start, homeTimeZone)}
                     </AppText>
                     <AppText variant="caption" color="muted">
-                      {f.weekday(start, homeTimeZone)}
+                      {`${f.t('live.yourTime')} · ${f.weekday(start, homeTimeZone)}`}
                     </AppText>
                   </View>
                 </View>
