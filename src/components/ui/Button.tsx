@@ -12,15 +12,17 @@ export interface ButtonProps {
   variant?: 'primary' | 'ghost';
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
+  testID?: string;
 }
 
 /** Bouton doré (principal) ou en verre natif à contour doré (secondaire). */
-export function Button({ label, onPress, variant = 'primary', style, accessibilityHint }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', style, accessibilityHint, testID }: ButtonProps) {
   const primary = variant === 'primary';
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityHint={accessibilityHint}
+      testID={testID}
       onPress={() => {
         void Haptics.selectionAsync();
         onPress();

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
 import { buildReminders } from '@/domain/reminders';
+import { stat } from './stats';
 import { useHome } from '@/hooks/useHome';
 import { useFormat } from '@/i18n/useFormat';
 import { useSettings } from '@/state/SettingsProvider';
@@ -26,7 +27,8 @@ export function NotificationScheduler() {
           if ((await getPermission()) !== 'granted') return;
           await scheduleReminders(buildReminders(settings, timeZone, Date.now(), format));
         } catch {
-          // Un échec ici ne doit jamais gêner l'app : on réessaiera au prochain retour.
+          // Un échec ne doit jamais gêner l'app : on le compte (anonymement) et on réessaiera au prochain retour.
+          stat('rappels_erreur');
         }
       }, 600);
     };

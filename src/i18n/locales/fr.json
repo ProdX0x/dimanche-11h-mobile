@@ -93,7 +93,8 @@
       "m15": "15 min avant",
       "m30": "30 min avant",
       "m60": "1 h avant"
-    }
+    },
+    "notifyMeHint": "Pour tous les rappels choisis ci-dessus"
   },
   "notifications": {
     "intro": "Active les notifications pour être prévenu même quand l’app est fermée.",
@@ -108,8 +109,18 @@
     "localBody": "Dimanche 11h00 chez toi : c’est le moment.",
     "japanBody": "Il est dimanche 11h00 au Japon.",
     "cityBody": "Il est dimanche 11h00 à {{city}}.",
-    "enabled": "Notifications activées : elles arrivent même quand l’app est fermée.",
-    "openSettings": "Ouvrir les réglages du téléphone"
+    "openSettings": "Ouvrir les réglages du téléphone",
+    "scheduled_one": "{{count}} rappel prévu, jusqu’au {{date}}.",
+    "scheduled_other": "{{count}} rappels prévus, jusqu’au {{date}}.",
+    "noneScheduled": "Aucun rappel programmé pour l’instant.",
+    "keepOpening": "Ouvre l’app au moins une fois par semaine pour garder tous tes rappels.",
+    "urgent": "Rappels urgents : ils passent les modes Sommeil et Concentration.",
+    "exactAlarm": "Pour être prévenu à la minute près, même la nuit, autorise « Alarmes et rappels ».",
+    "exactAlarmButton": "Autoriser les alarmes",
+    "test": "M’envoyer un rappel test",
+    "testSent": "Rappel test dans 5 secondes. Tu peux fermer l’app pour vérifier.",
+    "testTitle": "Rappel test",
+    "testBody": "Tes rappels s’afficheront comme celui-ci."
   },
   "common": {
     "close": "Fermer",

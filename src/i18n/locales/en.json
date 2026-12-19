@@ -93,7 +93,8 @@
       "m15": "15 min before",
       "m30": "30 min before",
       "m60": "1 h before"
-    }
+    },
+    "notifyMeHint": "For all the reminders chosen above"
   },
   "notifications": {
     "intro": "Turn on notifications to be alerted even when the app is closed.",
@@ -108,8 +109,18 @@
     "localBody": "Sunday 11:00 where you are: it’s time.",
     "japanBody": "It’s Sunday 11:00 in Japan.",
     "cityBody": "It’s Sunday 11:00 in {{city}}.",
-    "enabled": "Notifications are on: they arrive even when the app is closed.",
-    "openSettings": "Open phone settings"
+    "openSettings": "Open phone settings",
+    "scheduled_one": "{{count}} reminder scheduled, until {{date}}.",
+    "scheduled_other": "{{count}} reminders scheduled, until {{date}}.",
+    "noneScheduled": "No reminder scheduled yet.",
+    "keepOpening": "Open the app at least once a week to keep all your reminders.",
+    "urgent": "Time-sensitive reminders: they get through Sleep and Focus modes.",
+    "exactAlarm": "To be alerted on the minute, even at night, allow “Alarms & reminders”.",
+    "exactAlarmButton": "Allow alarms",
+    "test": "Send me a test reminder",
+    "testSent": "Test reminder in 5 seconds. You can close the app to check.",
+    "testTitle": "Test reminder",
+    "testBody": "Your reminders will look like this one."
   },
   "common": {
     "close": "Close",

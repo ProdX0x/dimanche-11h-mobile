@@ -10,7 +10,7 @@ import i18n from '@/i18n';
  * Statistiques anonymes, envoyées au même compteur que l'app web.
  * Aucun identifiant, aucun cookie, rien de personnel : un événement, la langue, la ville choisie, le système.
  */
-type StatEvent = 'ouverture' | 'nouveau' | 'clic' | 'rappels_on' | 'rappels_off' | 'ville' | 'langue';
+type StatEvent = 'ouverture' | 'nouveau' | 'clic' | 'rappels_on' | 'rappels_off' | 'rappels_erreur' | 'ville' | 'langue';
 
 let currentCity = '';
 const device = Platform.OS === 'ios' ? 'ios' : Platform.OS === 'android' ? 'android' : 'ordi';

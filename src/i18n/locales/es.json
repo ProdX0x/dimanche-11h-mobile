@@ -93,7 +93,8 @@
       "m15": "15 min antes",
       "m30": "30 min antes",
       "m60": "1 h antes"
-    }
+    },
+    "notifyMeHint": "Para todos los recordatorios elegidos arriba"
   },
   "notifications": {
     "intro": "Activa las notificaciones para recibir el aviso incluso con la app cerrada.",
@@ -108,8 +109,18 @@
     "localBody": "Domingo 11:00 donde estás: es el momento.",
     "japanBody": "Es domingo 11:00 en Japón.",
     "cityBody": "Es domingo 11:00 en {{city}}.",
-    "enabled": "Notificaciones activadas: llegan incluso con la app cerrada.",
-    "openSettings": "Abrir los ajustes del teléfono"
+    "openSettings": "Abrir los ajustes del teléfono",
+    "scheduled_one": "{{count}} recordatorio programado, hasta el {{date}}.",
+    "scheduled_other": "{{count}} recordatorios programados, hasta el {{date}}.",
+    "noneScheduled": "Ningún recordatorio programado por ahora.",
+    "keepOpening": "Abre la app al menos una vez por semana para conservar todos tus recordatorios.",
+    "urgent": "Recordatorios urgentes: pasan los modos Sueño y Concentración.",
+    "exactAlarm": "Para recibir el aviso al minuto, incluso de noche, permite «Alarmas y recordatorios».",
+    "exactAlarmButton": "Permitir alarmas",
+    "test": "Enviarme un recordatorio de prueba",
+    "testSent": "Recordatorio de prueba en 5 segundos. Puedes cerrar la app para comprobarlo.",
+    "testTitle": "Recordatorio de prueba",
+    "testBody": "Tus recordatorios se verán como este."
   },
   "common": {
     "close": "Cerrar",

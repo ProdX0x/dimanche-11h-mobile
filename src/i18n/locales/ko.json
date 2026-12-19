@@ -93,7 +93,8 @@
       "m15": "15분 전",
       "m30": "30분 전",
       "m60": "1시간 전"
-    }
+    },
+    "notifyMeHint": "위에서 선택한 모든 알림에 적용"
   },
   "notifications": {
     "intro": "알림을 켜면 앱을 닫아도 알림을 받습니다.",
@@ -108,8 +109,18 @@
     "localBody": "당신이 있는 곳 일요일 11:00: 지금입니다.",
     "japanBody": "일본은 일요일 11:00입니다.",
     "cityBody": "{{city}}는 일요일 11:00입니다.",
-    "enabled": "알림이 켜져 있습니다. 앱을 닫아도 도착합니다.",
-    "openSettings": "휴대폰 설정 열기"
+    "openSettings": "휴대폰 설정 열기",
+    "scheduled_one": "{{date}}까지 알림 {{count}}개 예약됨.",
+    "scheduled_other": "{{date}}까지 알림 {{count}}개 예약됨.",
+    "noneScheduled": "아직 예약된 알림이 없습니다.",
+    "keepOpening": "모든 알림을 유지하려면 일주일에 한 번 이상 앱을 여세요.",
+    "urgent": "긴급 알림: 수면 모드와 집중 모드에서도 울립니다.",
+    "exactAlarm": "밤에도 정확한 시간에 알림을 받으려면 '알람 및 리마인더'를 허용하세요.",
+    "exactAlarmButton": "알람 허용",
+    "test": "테스트 알림 보내기",
+    "testSent": "5초 후 테스트 알림이 옵니다. 앱을 닫고 확인해 보세요.",
+    "testTitle": "테스트 알림",
+    "testBody": "알림은 이렇게 표시됩니다."
   },
   "common": {
     "close": "닫기",

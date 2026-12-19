@@ -1,8 +1,8 @@
 import Constants from 'expo-constants';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
-import { useMemo } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { CityChip } from '@/components/CityChip';
 import { AppText, Button, Card, GoldSwitch, OptionPicker, Screen, SectionHeader, SettingRow } from '@/components/ui';
@@ -14,14 +14,18 @@ import { useCityOptions } from '@/hooks/useCityOptions';
 import { useHome } from '@/hooks/useHome';
 import { useNotificationPermission } from '@/hooks/useNotificationPermission';
 import { useNow } from '@/hooks/useNow';
+import { useReminderStatus } from '@/hooks/useReminderStatus';
 import { LANGUAGES, LANGUAGE_NAMES, type Language } from '@/i18n/languages';
 import { useFormat } from '@/i18n/useFormat';
+import { sendTestReminder } from '@/services/notifications';
 import { stat } from '@/services/stats';
 import { ADVANCE_OPTIONS, type AdvanceMinutes, MEDITATION_OPTIONS, type MeditationMinutes } from '@/state/settings';
 import { useSettings } from '@/state/SettingsProvider';
 import { colors, gradients, radius, spacing } from '@/theme';
 
 const UPCOMING_MAX = 6;
+/** En dessous de 3 semaines de rappels assurés, on conseille d'ouvrir l'app chaque semaine. */
+const SAFE_COVERAGE_MS = 21 * 24 * 3_600_000;
 const MESSAGE_YEAR = 1973;
 
 /** Réglages : langue, notifications, rappels et méditation. */
@@ -35,6 +39,9 @@ export default function SettingsScreen() {
   const { settings, update } = useSettings();
   const permission = useNotificationPermission();
   const addOptions = useCityOptions(settings.followedCityIds);
+  const reminders = useReminderStatus(permission.state === 'granted');
+  const [testSent, setTestSent] = useState(false);
+  const anyReminderOn = settings.notifyLocal || settings.notifyJapan || (settings.notifyCountries && settings.followedCityIds.length > 0);
 
   const japanStart = nextSundayContact(JAPAN_TIME_ZONE, now);
   const withDay = (t: number) => (zonedParts(t, home.timeZone).weekday !== 0 ? ` (${f.weekday(t, home.timeZone)})` : '');
@@ -44,6 +51,11 @@ export default function SettingsScreen() {
   );
   const planetaryStart = nextPlanetaryContact(now);
   const version = Constants.expoConfig?.version ?? '';
+
+  const sendTest = async () => {
+    await sendTestReminder(f.t('notifications.testTitle'), f.t('notifications.testBody'));
+    setTestSent(true);
+  };
 
   const enableNotifications = async () => {
     const result = await permission.request();
@@ -76,9 +88,42 @@ export default function SettingsScreen() {
 
         <View style={styles.permission}>
           {permission.state === 'granted' ? (
-            <AppText variant="callout" color="live">
-              {f.t('notifications.enabled')}
-            </AppText>
+            <>
+              {reminders.summary && anyReminderOn ? (
+                <AppText variant="callout" color={reminders.summary.count ? 'live' : 'muted'} testID="reminder-status">
+                  {reminders.summary.count && reminders.summary.until
+                    ? f.t('notifications.scheduled', {
+                        count: reminders.summary.count,
+                        date: f.longDate(reminders.summary.until, home.timeZone),
+                      })
+                    : f.t('notifications.noneScheduled')}
+                </AppText>
+              ) : null}
+              {reminders.summary?.until && reminders.summary.until - now < SAFE_COVERAGE_MS ? (
+                <AppText variant="callout" color="gold">
+                  {f.t('notifications.keepOpening')}
+                </AppText>
+              ) : null}
+              {Platform.OS === 'ios' ? (
+                <AppText variant="callout" color="muted">
+                  {f.t('notifications.urgent')}
+                </AppText>
+              ) : null}
+              {!reminders.exactAlarms ? (
+                <>
+                  <AppText variant="callout" color="gold">
+                    {f.t('notifications.exactAlarm')}
+                  </AppText>
+                  <Button variant="ghost" label={f.t('notifications.exactAlarmButton')} onPress={() => void reminders.allowExactAlarms()} />
+                </>
+              ) : null}
+              <Button variant="ghost" label={f.t('notifications.test')} onPress={() => void sendTest()} testID="reminder-test" />
+              {testSent ? (
+                <AppText variant="caption" color="muted" align="center">
+                  {f.t('notifications.testSent')}
+                </AppText>
+              ) : null}
+            </>
           ) : permission.state === 'denied' ? (
             <>
               <AppText variant="callout" color="muted">
@@ -166,6 +211,7 @@ export default function SettingsScreen() {
         </SettingRow>
         <SettingRow
           title={f.t('settings.notifyMe')}
+          hint={f.t('settings.notifyMeHint')}
           control={
             <OptionPicker<`${AdvanceMinutes}`>
               compact
