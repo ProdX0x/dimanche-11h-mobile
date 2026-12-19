@@ -49,6 +49,7 @@ export function FollowedCities({ homeTimeZone, now }: { homeTimeZone: string; no
               >
                 <View
                   style={[styles.row, i > 0 && styles.separator]}
+                  testID={`followed-city-${city.id}`}
                   accessible
                   accessibilityLabel={`${cityName(city, f.lang)}, ${f.time(start, homeTimeZone)} ${f.weekday(start, homeTimeZone)}`}
                   accessibilityActions={[{ name: 'delete', label: f.t('common.remove') }]}

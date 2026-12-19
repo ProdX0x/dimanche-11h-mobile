@@ -21,7 +21,7 @@ name: Villes suivies dans Chez moi
 - takeScreenshot: 06-chez-moi-villes
 - swipe:
     from:
-      text: Tokyo
+      id: 'followed-city-.*'
     direction: LEFT
 - tapOn: Remove
 - extendedWaitUntil:
