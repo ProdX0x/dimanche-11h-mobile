@@ -125,10 +125,12 @@ jobs:
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; devs=[x for r in d.values() for x in r if x['name'].startswith('iPhone')]; pick=next((x for n in ('iPhone 17 Pro','iPhone 16 Pro') for x in devs if x['name']==n), devs[-1]); print(pick['udid'])")
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          # Laisser le simulateur finir ses tâches de premier démarrage avant d'y installer le pilote de test.
+          sleep 90
           xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
           # Les machines gratuites des dépôts publics démarrent le pilote iOS plus lentement : 3 min de marge,
           # et une seconde tentative si le pilote ne répond pas (panne de machine, pas de l'app).
-          export MAESTRO_DRIVER_STARTUP_TIMEOUT=180000
+          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
           run() { maestro --device "$UDID" test .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
           run || { grep -q "iOS driver not ready" maestro.log && run; }
       - name: Publier les captures (branche captures/ios) pour la revue du design
