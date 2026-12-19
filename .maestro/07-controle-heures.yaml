@@ -8,6 +8,10 @@ name: Contrôle des heures sur le téléphone
     visible: JAPAN
     timeout: 20000
 - openLink: lovecontact://verification
+# iOS demande « Ouvrir dans Love Contact ? » pour un lien de l'app.
+- tapOn:
+    text: Open
+    optional: true
 - extendedWaitUntil:
     visible:
       id: timecheck-result
