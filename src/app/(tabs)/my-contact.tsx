@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { FollowedCities } from '@/components/FollowedCities';
 import { AppText, Card, GoldText, OptionPicker, Screen, SectionHeader } from '@/components/ui';
 import { JAPAN_TIME_ZONE, isLive, nextSundayContact } from '@/domain/time';
 import { useCityOptions } from '@/hooks/useCityOptions';
@@ -58,6 +59,7 @@ export default function MyContactScreen() {
           />
         </View>
       </Card>
+      <FollowedCities homeTimeZone={home.timeZone} now={now} />
     </Screen>
   );
 }

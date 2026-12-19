@@ -50,7 +50,8 @@
     "myCity": "나의 도시",
     "automatic": "자동",
     "automaticCity": "자동: {{city}}",
-    "itsTime": "지금입니다"
+    "itsTime": "지금입니다",
+    "swipeHint": "왼쪽으로 밀어 도시를 삭제할 수 있어요."
   },
   "world": {
     "title": "이번 일요일 11:00은 어디일까요?",
@@ -113,7 +114,8 @@
   "common": {
     "close": "닫기",
     "rael": "라엘",
-    "version": "버전 {{version}}"
+    "version": "버전 {{version}}",
+    "remove": "삭제"
   },
   "time": {
     "dayBefore": "전날",

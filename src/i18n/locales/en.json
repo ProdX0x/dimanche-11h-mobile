@@ -50,7 +50,8 @@
     "myCity": "My city",
     "automatic": "Automatic",
     "automaticCity": "Automatic: {{city}}",
-    "itsTime": "It’s time"
+    "itsTime": "It’s time",
+    "swipeHint": "Swipe left to remove a city."
   },
   "world": {
     "title": "Where is it 11:00 this Sunday?",
@@ -113,7 +114,8 @@
   "common": {
     "close": "Close",
     "rael": "Raël",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "remove": "Remove"
   },
   "time": {
     "dayBefore": "the day before",

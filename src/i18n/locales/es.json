@@ -50,7 +50,8 @@
     "myCity": "Mi ciudad",
     "automatic": "Automático",
     "automaticCity": "Automático: {{city}}",
-    "itsTime": "Es el momento"
+    "itsTime": "Es el momento",
+    "swipeHint": "Desliza a la izquierda para quitar una ciudad."
   },
   "world": {
     "title": "¿Dónde son las 11:00 este domingo?",
@@ -113,7 +114,8 @@
   "common": {
     "close": "Cerrar",
     "rael": "Raël",
-    "version": "Versión {{version}}"
+    "version": "Versión {{version}}",
+    "remove": "Quitar"
   },
   "time": {
     "dayBefore": "la víspera",

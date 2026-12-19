@@ -1,0 +1,31 @@
+# « Chez moi » : ajouter une ville suivie, voir l'heure de son contact, la retirer d'un glissement.
+appId: com.prodx0x.lovecontact
+name: Villes suivies dans Chez moi
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 20000
+- tapOn: My time
+- scrollUntilVisible:
+    element: '.*Add a city.*'
+    direction: DOWN
+- tapOn: '.*Add a city.*'
+- tapOn: Search for a city or a country
+- inputText: Tokyo
+- tapOn:
+    text: Tokyo
+    index: 0
+- extendedWaitUntil:
+    visible: Swipe left to remove a city.
+    timeout: 5000
+- takeScreenshot: 06-chez-moi-villes
+- swipe:
+    from:
+      text: Tokyo
+    direction: LEFT
+- tapOn: Remove
+- extendedWaitUntil:
+    visible: '.*No city chosen.*'
+    timeout: 5000

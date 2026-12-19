@@ -50,7 +50,8 @@
     "myCity": "私の都市",
     "automatic": "自動",
     "automaticCity": "自動：{{city}}",
-    "itsTime": "その時です"
+    "itsTime": "その時です",
+    "swipeHint": "左にスワイプして都市を削除できます。"
   },
   "world": {
     "title": "今週の日曜11:00はどこ？",
@@ -113,7 +114,8 @@
   "common": {
     "close": "閉じる",
     "rael": "ラエル",
-    "version": "バージョン {{version}}"
+    "version": "バージョン {{version}}",
+    "remove": "削除"
   },
   "time": {
     "dayBefore": "前日",

@@ -50,7 +50,8 @@
     "myCity": "Ma ville",
     "automatic": "Automatique",
     "automaticCity": "Automatique : {{city}}",
-    "itsTime": "C’est le moment"
+    "itsTime": "C’est le moment",
+    "swipeHint": "Glisse vers la gauche pour retirer une ville."
   },
   "world": {
     "title": "Où est-il 11h ce dimanche ?",
@@ -113,7 +114,8 @@
   "common": {
     "close": "Fermer",
     "rael": "Raël",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "remove": "Retirer"
   },
   "time": {
     "dayBefore": "la veille",
