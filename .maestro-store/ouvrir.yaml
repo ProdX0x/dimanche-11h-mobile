@@ -1,0 +1,6 @@
+# Alerte iOS « Ouvrir dans Love Contact ? » après un lien : la confirmer, dans toutes les langues.
+appId: com.prodx0x.lovecontact
+---
+- tapOn:
+    text: "Open|Ouvrir|Abrir|開く|열기"
+    optional: true

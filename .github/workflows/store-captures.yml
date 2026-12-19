@@ -1,0 +1,75 @@
+# Captures de la fiche App Store : iPhone 6,9 pouces (1320 × 2868), une série par langue,
+# chacune avec l'heure d'un pays de cette langue. Résultat publié dans la branche captures/store.
+name: Captures App Store
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: macos-26
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Projet natif iOS
+        run: npx expo prebuild --platform ios
+      - name: Xcode le plus récent
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
+          sudo xcode-select -s "${XCODE:-/Applications/Xcode.app}"
+      - name: Compilation pour simulateur (release)
+        run: |
+          xcodebuild -workspace ios/LoveContact.xcworkspace -scheme LoveContact \
+            -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet > xcodebuild.log 2>&1 \
+            || { grep -nE "error:|Error|failed" -A8 xcodebuild.log | head -n 150; exit 1; }
+      - name: Installer Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Captures dans les 5 langues
+        timeout-minutes: 120
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; devs=[x for r in d.values() for x in r if x['name'].startswith('iPhone') and 'Pro Max' in x['name']]; pick=next((x for x in devs if x['name']=='iPhone 17 Pro Max'), devs[-1]); print(pick['udid'], pick['name'], file=sys.stderr); print(pick['udid'])")
+          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+          mkdir -p "$RUNNER_TEMP/store"
+          for SET in "fr fr_FR Europe/Paris" "en en_US America/New_York" "es es_MX America/Mexico_City" "ja ja_JP Asia/Tokyo" "ko ko_KR Asia/Seoul"; do
+            set -- $SET; LANG_CODE=$1; LOCALE=$2; ZONE=$3
+            echo "::group::$LANG_CODE ($ZONE)"
+            xcrun simctl shutdown "$UDID" 2>/dev/null || true
+            sudo systemsetup -settimezone "$ZONE" >/dev/null
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANG_CODE"
+            xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOCALE"
+            # Redémarrage pour que la langue et l'heure soient prises en compte partout.
+            xcrun simctl shutdown "$UDID"
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID" -b
+            sleep 60
+            xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+            xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
+            xcrun simctl privacy "$UDID" grant notifications com.prodx0x.lovecontact 2>/dev/null || true
+            OUT="$RUNNER_TEMP/out-$LANG_CODE"
+            run() { maestro --device "$UDID" test .maestro-store/captures.yaml --test-output-dir "$OUT" 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
+            run || { grep -q "iOS driver not ready" maestro.log && run; } || echo "::warning::captures $LANG_CODE incomplètes"
+            mkdir -p "$RUNNER_TEMP/store/$LANG_CODE"
+            find "$OUT" -name '*.png' -exec cp {} "$RUNNER_TEMP/store/$LANG_CODE/" \;
+            ls -la "$RUNNER_TEMP/store/$LANG_CODE"
+            echo "::endgroup::"
+          done
+      - name: Publier les captures (branche captures/store)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/store" && git init -q -b captures/store && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures App Store ${{ github.sha }}" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/store

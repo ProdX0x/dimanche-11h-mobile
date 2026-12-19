@@ -45,7 +45,7 @@ export default function JapanScreen() {
                 </View>
               </GoldRule>
             </View>
-            <AppText variant="title" align="center" style={styles.japan}>
+            <AppText variant="title" align="center" style={styles.japan} testID="home-japan">
               {f.t('home.japan')}
             </AppText>
           </View>

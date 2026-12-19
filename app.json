@@ -11,7 +11,7 @@
     "primaryColor": "#e2b25c",
     "ios": {
       "bundleIdentifier": "com.prodx0x.lovecontact",
-      "supportsTablet": true,
+      "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
       },
