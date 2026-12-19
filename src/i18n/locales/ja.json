@@ -174,5 +174,11 @@
     "minutes": "{{count}}分",
     "keepAwake": "画面をつけたままにする",
     "keepAwakeHint": "ガイド音声とコンタクトの間は画面が消えず、終わるとスリープに戻ります。"
+  },
+  "selfcheck": {
+    "title": "時刻チェック",
+    "running": "計算中…",
+    "ok": "{{cities}}都市、{{contacts}}件：差異0",
+    "ko": "差異：{{list}}"
   }
 }

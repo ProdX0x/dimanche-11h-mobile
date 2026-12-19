@@ -174,5 +174,11 @@
     "minutes": "{{count}} min",
     "keepAwake": "Keep screen on",
     "keepAwakeHint": "The screen stays on during the guided voice and the contact, then goes back to sleep at the end."
+  },
+  "selfcheck": {
+    "title": "Time check",
+    "running": "Checking…",
+    "ok": "{{cities}} cities, {{contacts}} contacts: 0 mismatches",
+    "ko": "Mismatches: {{list}}"
   }
 }

@@ -174,5 +174,11 @@
     "minutes": "{{count}}분",
     "keepAwake": "화면 계속 켜기",
     "keepAwakeHint": "가이드 음성과 콘택트 동안 화면이 꺼지지 않고, 끝나면 다시 절전 상태가 됩니다."
+  },
+  "selfcheck": {
+    "title": "시각 점검",
+    "running": "계산 중…",
+    "ok": "{{cities}}개 도시, {{contacts}}개 콘택트: 차이 0",
+    "ko": "차이: {{list}}"
   }
 }

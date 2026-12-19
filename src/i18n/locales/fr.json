@@ -174,5 +174,11 @@
     "minutes": "{{count}} min",
     "keepAwake": "Écran toujours allumé",
     "keepAwakeHint": "L’écran ne s’éteint pas pendant la voix guidée et le contact, puis se remet en veille à la fin."
+  },
+  "selfcheck": {
+    "title": "Contrôle des heures",
+    "running": "Calcul en cours…",
+    "ok": "{{cities}} villes, {{contacts}} contacts : 0 écart",
+    "ko": "Écarts : {{list}}"
   }
 }

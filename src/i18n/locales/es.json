@@ -174,5 +174,11 @@
     "minutes": "{{count}} min",
     "keepAwake": "Pantalla siempre encendida",
     "keepAwakeHint": "La pantalla no se apaga durante la voz guiada y el contacto, y vuelve a reposo al final."
+  },
+  "selfcheck": {
+    "title": "Control de horas",
+    "running": "Calculando…",
+    "ok": "{{cities}} ciudades, {{contacts}} contactos: 0 diferencias",
+    "ko": "Diferencias: {{list}}"
   }
 }

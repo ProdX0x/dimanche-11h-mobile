@@ -42,6 +42,7 @@ function AppShell() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="meditation" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="share" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="verification" />
       </Stack>
     </ThemeProvider>
   );
