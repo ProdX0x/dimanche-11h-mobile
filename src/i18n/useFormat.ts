@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { type Language, LOCALES, isLanguage, DEFAULT_LANGUAGE } from './languages';
-import { countdownParts, effectiveTimeZone, relativeDay, zonedParts } from '@/domain/time';
+import { countdownParts, relativeDay, resolveZone, zonedParts } from '@/domain/time';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -24,6 +24,12 @@ function dateFormatter(locale: string, kind: 'long' | 'weekday' | 'short', timeZ
   return f;
 }
 
+/** Formate une date en tenant compte des changements d'heure récents (voir resolveZone). */
+function formatIn(locale: string, kind: 'long' | 'weekday' | 'short', timeZone: string, epochMs: number): string {
+  const z = resolveZone(timeZone, epochMs);
+  return dateFormatter(locale, kind, z.timeZone).format(z.epochMs);
+}
+
 /** Mise en forme des heures, dates et comptes à rebours dans une langue (utilisable hors composants). */
 export function createFormat(lang: Language, t: TFunction) {
   const locale = LOCALES[lang];
@@ -39,11 +45,11 @@ export function createFormat(lang: Language, t: TFunction) {
       return clock(p.hour, p.minute);
     },
     /** « dimanche 21 décembre ». */
-    longDate: (epochMs: number, timeZone: string) => dateFormatter(locale, 'long', effectiveTimeZone(timeZone, epochMs)).format(epochMs),
+    longDate: (epochMs: number, timeZone: string) => formatIn(locale, 'long', timeZone, epochMs),
     /** « dimanche ». */
-    weekday: (epochMs: number, timeZone: string) => dateFormatter(locale, 'weekday', effectiveTimeZone(timeZone, epochMs)).format(epochMs),
+    weekday: (epochMs: number, timeZone: string) => formatIn(locale, 'weekday', timeZone, epochMs),
     /** « dim. 21 ». */
-    shortDate: (epochMs: number, timeZone: string) => dateFormatter(locale, 'short', effectiveTimeZone(timeZone, epochMs)).format(epochMs),
+    shortDate: (epochMs: number, timeZone: string) => formatIn(locale, 'short', timeZone, epochMs),
     /** « la veille » / « le lendemain » / vide. */
     relative: (epochMs: number, timeZone: string) => {
       const r = relativeDay(zonedParts(epochMs, timeZone).weekday);
