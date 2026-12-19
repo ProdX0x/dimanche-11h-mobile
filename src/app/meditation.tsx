@@ -82,10 +82,11 @@ export default function MeditationScreen() {
   }, [player]);
 
   useEffect(() => {
-    if (!settings.meditationKeepAwake) return;
+    // L'écran reste allumé pendant la voix et le contact, puis se remet en veille à la fin.
+    if (!settings.meditationKeepAwake || phase === 'finished') return;
     void activateKeepAwakeAsync(KEEP_AWAKE_TAG);
     return () => void deactivateKeepAwake(KEEP_AWAKE_TAG);
-  }, [settings.meditationKeepAwake]);
+  }, [settings.meditationKeepAwake, phase]);
 
   const finish = useCallback(() => {
     endAt.current = null;

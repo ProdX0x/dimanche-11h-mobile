@@ -19,7 +19,9 @@ export const typography = {
   body: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
   bodyStrong: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 24 },
   callout: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
-  caption: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
+  caption: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21 },
+  /** Seule exception sous 15 pt : le nom du pays dans les pastilles de ville. */
+  micro: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
   overline: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, letterSpacing: 2 },
   tab: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16 },
 } as const satisfies Record<string, TextStyle>;

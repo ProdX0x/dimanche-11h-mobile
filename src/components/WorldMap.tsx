@@ -97,7 +97,7 @@ export const WorldMap = memo(function WorldMap({ at, accessibilityLabel }: World
       <G>
         {dots.map((c) => {
           const { x, y } = project(c.lat, c.lon);
-          if (liveIds.has(c.id)) return <Circle key={c.id} cx={x} cy={y} r={7} fill={colors.mapDotLive} />;
+          if (liveIds.has(c.id)) return <Circle key={c.id} cx={x} cy={y} r={8.5} fill={colors.mapDotLive} />;
           if (nextIds.has(c.id))
             return (
               <G key={c.id}>

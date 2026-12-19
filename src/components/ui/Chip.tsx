@@ -32,7 +32,7 @@ export function Chip({ label, sublabel, selected = false, highlighted = false, o
       )}
       <AppText variant="callout">{label}</AppText>
       {sublabel ? (
-        <AppText variant="caption" color="muted">
+        <AppText variant="micro" color="muted">
           {sublabel}
         </AppText>
       ) : null}

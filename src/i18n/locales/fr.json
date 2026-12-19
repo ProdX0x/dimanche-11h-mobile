@@ -1,7 +1,7 @@
 {
   "tabs": {
     "japan": "Japon",
-    "live": "En direct",
+    "live": "La vague",
     "myContact": "Chez moi",
     "world": "Le monde",
     "settings": "Réglages"
@@ -26,7 +26,9 @@
     "story": "Story",
     "square": "Carré",
     "share": "Partager",
-    "message": "Quand il est dimanche 11h au Japon, il sera {{time}} chez moi. Trouve ton heure :"
+    "message": "{{date}}, 11h00 au Japon : il sera {{time}} {{place}}. Trouve ton heure :",
+    "atCity": "à {{city}}",
+    "atHome": "chez moi"
   },
   "live": {
     "title": "En ce moment",
@@ -39,9 +41,10 @@
     "replay": "Revoir la vague du dimanche",
     "backToLive": "Revenir au direct",
     "clock": "Chez toi : {{date}} {{time}}",
-    "badgeLive": "En direct",
+    "badgeLive": "En contact maintenant",
     "badgeReplay": "Simulation",
-    "legend": "Point cerclé : prochaines villes en contact · doré : en contact maintenant"
+    "legendLive": "En contact",
+    "legendNext": "Bientôt"
   },
   "myContact": {
     "title": "Mon contact local",
@@ -170,6 +173,6 @@
     "start": "Commencer",
     "minutes": "{{count}} min",
     "keepAwake": "Écran toujours allumé",
-    "keepAwakeHint": "Pendant la méditation"
+    "keepAwakeHint": "L’écran ne s’éteint pas pendant la voix guidée et le contact, puis se remet en veille à la fin."
   }
 }

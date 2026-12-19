@@ -62,19 +62,30 @@ export default function LiveScreen() {
         <AppText variant="callout" color="goldLight" style={styles.clock}>
           {f.t('live.clock', { date: f.weekday(mapTime, home.timeZone), time: f.time(mapTime, home.timeZone) })}
         </AppText>
-        <View style={[styles.badge, simulating && styles.badgeReplay]}>
-          <AppText variant="caption" color={simulating ? 'onGold' : 'onLive'}>
-            {simulating ? f.t('live.badgeReplay') : f.t('live.badgeLive')}
-          </AppText>
-        </View>
+        {/* « En contact » seulement quand une ville l'est vraiment : pas de faux direct. */}
+        {simulating || live.length ? (
+          <View style={[styles.badge, simulating && styles.badgeReplay]}>
+            <AppText variant="caption" color={simulating ? 'onGold' : 'onLive'}>
+              {simulating ? f.t('live.badgeReplay') : f.t('live.badgeLive')}
+            </AppText>
+          </View>
+        ) : null}
       </View>
       <WorldMap at={mapTime} accessibilityLabel={f.t('live.title')} />
 
       <View style={styles.legend}>
-        <View style={styles.legendDot} />
-        <AppText variant="caption" color="muted" style={styles.legendText}>
-          {f.t('live.legend')}
-        </AppText>
+        <View style={styles.legendItem}>
+          <View style={styles.legendDotLive} />
+          <AppText variant="caption" color="muted">
+            {f.t('live.legendLive')}
+          </AppText>
+        </View>
+        <View style={styles.legendItem}>
+          <View style={styles.legendDot} />
+          <AppText variant="caption" color="muted">
+            {f.t('live.legendNext')}
+          </AppText>
+        </View>
       </View>
       <Button
         variant="ghost"
@@ -118,8 +129,9 @@ const styles = StyleSheet.create({
   },
   badge: { backgroundColor: colors.live, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xxs },
   badgeReplay: { backgroundColor: colors.goldLight },
-  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, marginVertical: spacing.md },
+  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl, marginVertical: spacing.md },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  legendDotLive: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.mapDotLive },
   legendDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.white, borderWidth: 3, borderColor: colors.whiteSoft },
-  legendText: { flexShrink: 1 },
   block: { marginTop: spacing.xl, gap: spacing.sm },
 });

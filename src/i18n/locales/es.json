@@ -1,7 +1,7 @@
 {
   "tabs": {
     "japan": "Japón",
-    "live": "Directo",
+    "live": "La ola",
     "myContact": "Mi hora",
     "world": "El mundo",
     "settings": "Ajustes"
@@ -26,7 +26,9 @@
     "story": "Historia",
     "square": "Cuadrado",
     "share": "Compartir",
-    "message": "Cuando es domingo 11:00 en Japón, serán las {{time}} para mí. Encuentra tu hora:"
+    "message": "{{date}}, 11:00 en Japón: serán las {{time}} {{place}}. Encuentra tu hora:",
+    "atCity": "en {{city}}",
+    "atHome": "donde estoy"
   },
   "live": {
     "title": "Ahora mismo",
@@ -39,9 +41,10 @@
     "replay": "Ver la ola del domingo",
     "backToLive": "Volver al directo",
     "clock": "Tu hora: {{date}} {{time}}",
-    "badgeLive": "En directo",
+    "badgeLive": "En contacto ahora",
     "badgeReplay": "Simulación",
-    "legend": "Punto con aro: próximas ciudades en contacto · dorado: en contacto ahora"
+    "legendLive": "En contacto",
+    "legendNext": "Pronto"
   },
   "myContact": {
     "title": "Mi contacto local",
@@ -170,6 +173,6 @@
     "start": "Empezar",
     "minutes": "{{count}} min",
     "keepAwake": "Pantalla siempre encendida",
-    "keepAwakeHint": "Durante la meditación"
+    "keepAwakeHint": "La pantalla no se apaga durante la voz guiada y el contacto, y vuelve a reposo al final."
   }
 }

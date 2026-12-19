@@ -1,7 +1,7 @@
 {
   "tabs": {
     "japan": "Japan",
-    "live": "Live",
+    "live": "The wave",
     "myContact": "My time",
     "world": "World",
     "settings": "Settings"
@@ -26,7 +26,9 @@
     "story": "Story",
     "square": "Square",
     "share": "Share",
-    "message": "When it’s Sunday 11:00 in Japan, it will be {{time}} for me. Find your time:"
+    "message": "{{date}}, 11:00 in Japan: it will be {{time}} {{place}}. Find your time:",
+    "atCity": "in {{city}}",
+    "atHome": "where I am"
   },
   "live": {
     "title": "Right now",
@@ -39,9 +41,10 @@
     "replay": "Replay the Sunday wave",
     "backToLive": "Back to live",
     "clock": "Your time: {{date}} {{time}}",
-    "badgeLive": "Live",
+    "badgeLive": "In contact now",
     "badgeReplay": "Simulation",
-    "legend": "Ringed dot: next cities in contact · gold: in contact now"
+    "legendLive": "In contact",
+    "legendNext": "Soon"
   },
   "myContact": {
     "title": "My local contact",
@@ -170,6 +173,6 @@
     "start": "Start",
     "minutes": "{{count}} min",
     "keepAwake": "Keep screen on",
-    "keepAwakeHint": "During meditation"
+    "keepAwakeHint": "The screen stays on during the guided voice and the contact, then goes back to sleep at the end."
   }
 }

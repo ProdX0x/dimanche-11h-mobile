@@ -57,7 +57,7 @@ export const colors = {
   mapLand: '#1d3a86',
   mapStroke: '#7fa6ff',
   mapDot: '#d6dcf2',
-  mapDotLive: '#ffe3a3',
+  mapDotLive: '#f2c46d',
   white: '#ffffff',
   whiteSoft: 'rgba(255,255,255,0.4)',
   transparent: 'transparent',

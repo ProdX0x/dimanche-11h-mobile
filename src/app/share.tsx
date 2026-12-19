@@ -32,7 +32,12 @@ export default function ShareScreen() {
   const time = f.time(start, home.timeZone);
   const relative = f.relative(start, home.timeZone);
   const url = appConfig.webUrl.replace('https://', '');
-  const message = `${f.t('share.message', { time })} ${appConfig.webUrl}`;
+  const japanDate = f.longDate(start, JAPAN_TIME_ZONE);
+  const message = `${f.t('share.message', {
+    date: japanDate.charAt(0).toLocaleUpperCase(f.locale) + japanDate.slice(1),
+    time,
+    place: home.name ? f.t('share.atCity', { city: home.name }) : f.t('share.atHome'),
+  })} ${appConfig.webUrl}`;
 
   // Aperçu à l'écran, à la taille qui tient dans la feuille.
   const maxHeight = screenHeight * 0.55;
@@ -86,7 +91,7 @@ export default function ShareScreen() {
               reference: f.t('home.reference'),
               atPlace: home.name ? f.t('home.atCity', { city: home.name }) : f.t('home.atYourPlace'),
               time,
-              when: f.weekday(start, home.timeZone) + (relative ? ` · ${relative}` : ''),
+              when: f.longDate(start, home.timeZone) + (relative ? ` · ${relative}` : ''),
               footer: `${f.t('home.footerLine1')} ${f.t('home.footerLine2')}`,
               url,
             }}

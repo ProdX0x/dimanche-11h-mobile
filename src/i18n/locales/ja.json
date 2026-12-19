@@ -1,7 +1,7 @@
 {
   "tabs": {
     "japan": "日本",
-    "live": "ライブ",
+    "live": "波",
     "myContact": "私の時刻",
     "world": "世界",
     "settings": "設定"
@@ -26,7 +26,9 @@
     "story": "ストーリー",
     "square": "正方形",
     "share": "シェア",
-    "message": "日本が日曜11:00のとき、私の場所では{{time}}です。あなたの時刻はこちら："
+    "message": "{{date}}、日本時間11:00：{{place}}は{{time}}です。あなたの時刻はこちら：",
+    "atCity": "{{city}}",
+    "atHome": "私のところ"
   },
   "live": {
     "title": "今この瞬間",
@@ -39,9 +41,10 @@
     "replay": "日曜の波を再生",
     "backToLive": "ライブに戻る",
     "clock": "あなたの時刻：{{date}} {{time}}",
-    "badgeLive": "ライブ",
+    "badgeLive": "いまコンタクト中",
     "badgeReplay": "シミュレーション",
-    "legend": "輪のある点：次にコンタクトする都市・金色：今コンタクト中"
+    "legendLive": "コンタクト中",
+    "legendNext": "まもなく"
   },
   "myContact": {
     "title": "地元のコンタクト",
@@ -170,6 +173,6 @@
     "start": "始める",
     "minutes": "{{count}}分",
     "keepAwake": "画面をつけたままにする",
-    "keepAwakeHint": "瞑想のあいだ"
+    "keepAwakeHint": "ガイド音声とコンタクトの間は画面が消えず、終わるとスリープに戻ります。"
   }
 }

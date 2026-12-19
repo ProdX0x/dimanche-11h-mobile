@@ -6,7 +6,7 @@ name: Navigation par onglets
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
-- tapOn: Live
+- tapOn: The wave
 - assertVisible: Right now
 - takeScreenshot: 02-en-direct
 - tapOn: My time
