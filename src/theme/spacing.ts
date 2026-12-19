@@ -30,3 +30,19 @@ export const layout = {
   maxContentWidth: 640,
   screenPadding: 18,
 } as const;
+
+/** Raël et le symbole, en haut des écrans. */
+export const emblems = {
+  /** Hauteur sur l'accueil, de part et d'autre du « 11H ». */
+  homeHeight: 52,
+  /** Hauteur en haut des autres onglets (un peu plus petits). */
+  tabHeight: 40,
+  /** Proportions de la photo de Raël (400 × 287). */
+  raelAspect: 400 / 287,
+  /** Le symbole, carré, paraît plus grand : on le réduit pour équilibrer les deux. */
+  symbolRatio: 0.9,
+  /** Défilement (pt) au bout duquel les emblèmes ont disparu. */
+  fadeDistance: 70,
+  /** Taille atteinte juste avant de disparaître. */
+  minScale: 0.85,
+} as const;
