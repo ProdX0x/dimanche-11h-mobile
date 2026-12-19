@@ -31,10 +31,13 @@ export function WaveRow({ wave, now, homeTimeZone, layout, liveLabel }: WaveRowP
       <View style={styles.timeCol}>
         <GoldText variant="time">{f.time(wave.start, homeTimeZone)}</GoldText>
         <AppText variant="caption" color="muted">
-          {layout === 'tour' || !sunday
-            ? `${f.t('live.yourTime')} · ${layout === 'tour' ? f.shortDate(wave.start, homeTimeZone) : weekday}`
-            : f.t('live.yourTime')}
+          {f.t('live.yourTime')}
         </AppText>
+        {layout === 'tour' || !sunday ? (
+          <AppText variant="caption" color="muted">
+            {layout === 'tour' ? f.shortDate(wave.start, homeTimeZone) : weekday}
+          </AppText>
+        ) : null}
         {layout === 'tour' && relative ? (
           <AppText variant="caption" color="gold">
             {relative}
