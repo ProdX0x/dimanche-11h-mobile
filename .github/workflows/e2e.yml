@@ -119,8 +119,8 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Tests sur simulateur
-        # Un simulateur figé ne doit pas bloquer la série pendant 90 min.
-        timeout-minutes: 25
+        # Un simulateur figé ne doit pas bloquer la série indéfiniment (machines gratuites : ~3x plus lentes).
+        timeout-minutes: 50
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; devs=[x for r in d.values() for x in r if x['name'].startswith('iPhone')]; pick=next((x for n in ('iPhone 17 Pro','iPhone 16 Pro') for x in devs if x['name']==n), devs[-1]); print(pick['udid'])")
           xcrun simctl boot "$UDID"
