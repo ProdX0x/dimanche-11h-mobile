@@ -68,3 +68,11 @@ describe('nextPlanetaryContact', () => {
     expect(zonedParts(t, JAPAN_TIME_ZONE)).toMatchObject({ year: 2027, month: 1, day: 3, hour: 21, weekday: 0 });
   });
 });
+
+describe('changements d’heure récents (téléphones pas à jour)', () => {
+  it('Cuba reste à l’heure d’été pendant l’hiver 2026-2027', () => {
+    // Dimanche 20 décembre 2026, 15h00 UTC = 11h00 à La Havane (et non 10h00 comme sur un téléphone pas à jour).
+    expect(zonedParts(Date.parse('2026-12-20T15:00:00Z'), 'America/Havana')).toMatchObject({ hour: 11, weekday: 0 });
+    expect(nextSundayContact('America/Havana', Date.parse('2026-12-19T12:00:00Z'))).toBe(Date.parse('2026-12-20T15:00:00Z'));
+  });
+});

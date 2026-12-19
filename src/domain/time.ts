@@ -53,10 +53,25 @@ export function isValidTimeZone(timeZone: string): boolean {
   }
 }
 
+/**
+ * Changements d'heure décidés récemment, que les téléphones pas encore mis à jour ignorent.
+ * Pendant chaque période, on impose le décalage officiel (zone « Etc/GMT », signe inversé par convention).
+ * Trouvés par le contrôle des heures sur l'appareil (écran caché « verification »).
+ */
+const RULE_PATCHES: Readonly<Record<string, readonly { from: number; to: number; zone: string }[]>> = {
+  // Cuba garde l'heure d'été tout l'hiver 2026-2027 (décision du 24 octobre 2026), soit 4 h de moins que la référence interne.
+  'America/Havana': [{ from: Date.UTC(2026, 10, 1, 5), to: Date.UTC(2027, 2, 14, 5), zone: 'Etc/GMT+4' }],
+};
+
+/** Fuseau à utiliser pour cet instant, en tenant compte des changements récents. */
+export function effectiveTimeZone(timeZone: string, epochMs: number): string {
+  return RULE_PATCHES[timeZone]?.find((r) => epochMs >= r.from && epochMs < r.to)?.zone ?? timeZone;
+}
+
 /** Date et heure murale d'un instant dans un fuseau. */
 export function zonedParts(epochMs: number, timeZone: string): ZonedParts {
   const p: Record<string, string> = {};
-  for (const part of formatter(timeZone).formatToParts(new Date(epochMs))) p[part.type] = part.value;
+  for (const part of formatter(effectiveTimeZone(timeZone, epochMs)).formatToParts(new Date(epochMs))) p[part.type] = part.value;
   return {
     year: Number(p.year),
     month: Number(p.month),

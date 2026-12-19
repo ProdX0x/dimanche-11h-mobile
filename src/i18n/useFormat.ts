@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
 import { type Language, LOCALES, isLanguage, DEFAULT_LANGUAGE } from './languages';
-import { countdownParts, relativeDay, zonedParts } from '@/domain/time';
+import { countdownParts, effectiveTimeZone, relativeDay, zonedParts } from '@/domain/time';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -39,11 +39,11 @@ export function createFormat(lang: Language, t: TFunction) {
       return clock(p.hour, p.minute);
     },
     /** « dimanche 21 décembre ». */
-    longDate: (epochMs: number, timeZone: string) => dateFormatter(locale, 'long', timeZone).format(epochMs),
+    longDate: (epochMs: number, timeZone: string) => dateFormatter(locale, 'long', effectiveTimeZone(timeZone, epochMs)).format(epochMs),
     /** « dimanche ». */
-    weekday: (epochMs: number, timeZone: string) => dateFormatter(locale, 'weekday', timeZone).format(epochMs),
+    weekday: (epochMs: number, timeZone: string) => dateFormatter(locale, 'weekday', effectiveTimeZone(timeZone, epochMs)).format(epochMs),
     /** « dim. 21 ». */
-    shortDate: (epochMs: number, timeZone: string) => dateFormatter(locale, 'short', timeZone).format(epochMs),
+    shortDate: (epochMs: number, timeZone: string) => dateFormatter(locale, 'short', effectiveTimeZone(timeZone, epochMs)).format(epochMs),
     /** « la veille » / « le lendemain » / vide. */
     relative: (epochMs: number, timeZone: string) => {
       const r = relativeDay(zonedParts(epochMs, timeZone).weekday);
