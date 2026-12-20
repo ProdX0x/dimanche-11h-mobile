@@ -1,10 +1,7 @@
-# Alerte iOS « Ouvrir dans Love Contact ? » après un lien : la confirmer, dans toutes les langues.
+# Alerte iOS « Ouvrir dans Love Contact ? » après un lien : l'attendre puis la confirmer, dans toutes les langues.
 appId: com.prodx0x.lovecontact
 ---
 - extendedWaitUntil:
     visible: "Open|Ouvrir|Abrir|開く|열기"
-    timeout: 15000
-    optional: true
-- tapOn:
-    text: "Open|Ouvrir|Abrir|開く|열기"
-    optional: true
+    timeout: 20000
+- tapOn: "Open|Ouvrir|Abrir|開く|열기"
