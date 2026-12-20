@@ -1,5 +1,5 @@
 # « Chez moi » : ajouter une ville suivie, voir l'heure de son contact, la retirer d'un glissement.
-appId: com.prodx0x.lovecontact
+appId: ${APP_ID}
 name: Villes suivies dans Chez moi
 ---
 - launchApp:

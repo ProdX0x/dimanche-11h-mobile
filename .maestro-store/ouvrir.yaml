@@ -1,5 +1,5 @@
 # Alerte iOS « Ouvrir dans Love Contact ? » après un lien : l'attendre puis la confirmer, dans toutes les langues.
-appId: com.prodx0x.lovecontact
+appId: ${APP_ID}
 ---
 - extendedWaitUntil:
     visible: "Open|Ouvrir|Abrir|開く|열기"

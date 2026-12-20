@@ -1,6 +1,6 @@
 # Les heures calculées par le téléphone (moteur Hermes) sont identiques à la référence vérifiée :
 # 198 villes × 261 dimanches (2026-2030), contact local et « avec Raël ».
-appId: com.prodx0x.lovecontact
+appId: ${APP_ID}
 name: Contrôle des heures sur le téléphone
 ---
 - launchApp

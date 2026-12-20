@@ -1,5 +1,5 @@
 # Réglages : les rappels sont réellement programmés dans le téléphone, et le rappel test part.
-appId: com.prodx0x.lovecontact
+appId: ${APP_ID}
 name: Rappels vérifiés et rappel test
 ---
 - launchApp:

@@ -25,7 +25,7 @@
       }
     },
     "android": {
-      "package": "com.prodx0x.lovecontact",
+      "package": "com.prodx0x.lovecontact.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundColor": "#0b1a4a"

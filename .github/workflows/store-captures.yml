@@ -60,7 +60,7 @@ jobs:
             xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
             xcrun simctl privacy "$UDID" grant notifications com.prodx0x.lovecontact 2>/dev/null || true
             OUT="$RUNNER_TEMP/out-$LANG_CODE"
-            run() { maestro --device "$UDID" test .maestro-store/captures.yaml --test-output-dir "$OUT" 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
+            run() { maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro-store/captures.yaml --test-output-dir "$OUT" 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
             run || { grep -q "iOS driver not ready" maestro.log && run; } || echo "::warning::captures $LANG_CODE incomplètes"
             mkdir -p "$RUNNER_TEMP/store/$LANG_CODE"
             find "$OUT" -name '*.png' -exec cp {} "$RUNNER_TEMP/store/$LANG_CODE/" \;

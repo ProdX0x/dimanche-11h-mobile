@@ -72,7 +72,7 @@ jobs:
             # Sans les fenêtres « X ne répond pas » du système (lanceur Pixel lent sur machine gratuite), qui masquent l'app.
             adb shell settings put global hide_error_dialogs 1
             adb install -r android/app/build/outputs/apk/release/app-release.apk
-            maestro test .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android
+            maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android
       - name: Publier les captures (branche captures/android) pour la revue du design
         if: always()
         run: |
@@ -133,7 +133,7 @@ jobs:
           # Les machines gratuites des dépôts publics démarrent le pilote iOS plus lentement : 3 min de marge,
           # et une seconde tentative si le pilote ne répond pas (panne de machine, pas de l'app).
           export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
-          run() { maestro --device "$UDID" test .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
+          run() { maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
           run || { grep -q "iOS driver not ready" maestro.log && run; }
       - name: Publier les captures (branche captures/ios) pour la revue du design
         if: always()

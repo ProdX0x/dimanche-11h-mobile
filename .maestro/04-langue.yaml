@@ -1,5 +1,5 @@
 # Langue : suit le téléphone par défaut, peut être choisie dans l'app, puis rendue au téléphone.
-appId: com.prodx0x.lovecontact
+appId: ${APP_ID}
 name: Changement de langue
 ---
 - launchApp:

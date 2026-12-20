@@ -1,7 +1,7 @@
 # Captures pour la fiche App Store (iPhone 6,9 pouces), dans la langue du simulateur.
 # Lancé par .github/workflows/store-captures.yml, une fois par langue. Pas un test : rien n'est vérifié ici.
 # Les onglets sont touchés par leur position, car leur nom change avec la langue.
-appId: com.prodx0x.lovecontact
+appId: ${APP_ID}
 name: Captures App Store
 ---
 - launchApp:

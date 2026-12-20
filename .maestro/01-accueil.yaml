@@ -1,6 +1,6 @@
 # Ouverture à froid : l'accueil Japon s'affiche avec l'heure locale du prochain contact.
 # Les simulateurs de test sont en anglais : l'app doit suivre la langue du téléphone.
-appId: com.prodx0x.lovecontact
+appId: ${APP_ID}
 name: Accueil Japon
 ---
 - launchApp:

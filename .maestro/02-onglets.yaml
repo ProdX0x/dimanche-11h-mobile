@@ -1,5 +1,5 @@
 # La barre d'onglets native ouvre chaque écran.
-appId: com.prodx0x.lovecontact
+appId: ${APP_ID}
 name: Navigation par onglets
 ---
 - launchApp
