@@ -7,6 +7,8 @@ name: Contrôle des heures sur le téléphone
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
+# Ouverture à froid par le lien : plus fiable qu'un lien reçu par l'app déjà ouverte (simulateur iOS lent).
+- stopApp
 - openLink: lovecontact://verification
 # iOS demande « Ouvrir dans Love Contact ? » pour un lien de l'app.
 # Sur iOS, l'alerte arrive parfois après quelques secondes sur les machines lentes : l'attendre, puis la toucher.
