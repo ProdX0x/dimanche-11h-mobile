@@ -69,6 +69,8 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: |
+            # Sans les fenêtres « X ne répond pas » du système (lanceur Pixel lent sur machine gratuite), qui masquent l'app.
+            adb shell settings put global hide_error_dialogs 1
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             maestro test .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android
       - name: Publier les captures (branche captures/android) pour la revue du design
