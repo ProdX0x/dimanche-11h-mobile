@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
@@ -9,6 +10,7 @@ import { contactWaves, liveWaves, sundayWaveWindow, upcomingWaves } from '@/doma
 import { useHome } from '@/hooks/useHome';
 import { useNow } from '@/hooks/useNow';
 import { useFormat } from '@/i18n/useFormat';
+import { stat } from '@/services/stats';
 import { colors, radius, spacing } from '@/theme';
 
 const REPLAY_MS = 16_000;
@@ -87,10 +89,21 @@ export default function LiveScreen() {
           </AppText>
         </View>
       </View>
+      {/* On peut se mettre en contact à tout moment : la méditation reste toujours accessible ici. */}
       <Button
-        variant="ghost"
+        label={f.t('meditation.enter')}
+        onPress={() => {
+          stat('clic', 'meditation_debut');
+          router.push('/meditation');
+        }}
+        style={styles.meditation}
+        testID="wave-meditation"
+      />
+      <Button
+        variant="link"
         label={simulating ? f.t('live.backToLive') : f.t('live.replay')}
         onPress={simulating ? replay.stop : () => void replay.start()}
+        style={styles.replay}
       />
 
       <View style={styles.block}>
@@ -133,5 +146,7 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   legendDotLive: { width: 12, height: 12, borderRadius: 6, backgroundColor: colors.mapDotLive },
   legendDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.white, borderWidth: 3, borderColor: colors.whiteSoft },
+  meditation: { alignSelf: 'center', minWidth: 240 },
+  replay: { marginTop: spacing.sm },
   block: { marginTop: spacing.xl, gap: spacing.sm },
 });

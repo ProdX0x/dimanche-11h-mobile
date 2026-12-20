@@ -8,7 +8,19 @@ name: Navigation par onglets
     timeout: 20000
 - tapOn: The wave
 - assertVisible: Right now
+# La méditation est accessible à tout moment depuis La vague, juste sous la carte.
+- assertVisible:
+    id: wave-meditation
 - takeScreenshot: 02-en-direct
+- tapOn:
+    id: wave-meditation
+- extendedWaitUntil:
+    visible: "Settle in, close your eyes."
+    timeout: 10000
+- tapOn: Close
+- extendedWaitUntil:
+    visible: Right now
+    timeout: 10000
 - tapOn: My time
 - assertVisible: My local contact
 - takeScreenshot: 03-chez-moi

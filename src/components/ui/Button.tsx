@@ -9,15 +9,34 @@ import { GlassSurface } from './GlassSurface';
 export interface ButtonProps {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'ghost';
+  variant?: 'primary' | 'ghost' | 'link';
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
   testID?: string;
 }
 
-/** Bouton doré (principal) ou en verre natif à contour doré (secondaire). */
+/** Bouton doré (principal), en verre natif à contour doré (secondaire) ou simple lien souligné (discret). */
 export function Button({ label, onPress, variant = 'primary', style, accessibilityHint, testID }: ButtonProps) {
   const primary = variant === 'primary';
+  if (variant === 'link') {
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={accessibilityHint}
+        testID={testID}
+        hitSlop={spacing.sm}
+        onPress={() => {
+          void Haptics.selectionAsync();
+          onPress();
+        }}
+        style={({ pressed }) => [styles.link, pressed && styles.pressed, style]}
+      >
+        <AppText variant="callout" color="goldLight" align="center" style={styles.linkText}>
+          {label}
+        </AppText>
+      </Pressable>
+    );
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -56,5 +75,7 @@ const styles = StyleSheet.create({
   },
   fill: { borderRadius: radius.md },
   ghost: { backgroundColor: colors.transparent },
+  link: { minHeight: touch.min, alignSelf: 'center', justifyContent: 'center', paddingHorizontal: spacing.sm },
+  linkText: { textDecorationLine: 'underline', textDecorationColor: colors.gold },
   pressed: { opacity: 0.75 },
 });
