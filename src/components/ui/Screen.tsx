@@ -82,7 +82,7 @@ function FitScreen({ children }: { children: ReactNode }) {
         SafeAreaView natif : sa zone sûre inclut la barre d'onglets (UITabBarController sur
         iOS), le contenu se cale donc exactement entre l'encoche et la barre.
       */}
-      <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.fill}>
+      <SafeAreaView edges={FIT_EDGES} style={styles.fill}>
         <Animated.ScrollView
           contentInsetAdjustmentBehavior="never"
           alwaysBounceVertical={false}
@@ -96,6 +96,12 @@ function FitScreen({ children }: { children: ReactNode }) {
     </View>
   );
 }
+
+/**
+ * iOS : la zone sûre du bas inclut la barre d'onglets. Android : la barre Material est déjà posée
+ * au-dessus de la barre de navigation du système ; compter le bas en plus mangeait la place du pied de page.
+ */
+const FIT_EDGES = Platform.OS === 'ios' ? (['top', 'bottom', 'left', 'right'] as const) : (['top', 'left', 'right'] as const);
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },

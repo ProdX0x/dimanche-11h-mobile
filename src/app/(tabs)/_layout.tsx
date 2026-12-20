@@ -1,4 +1,5 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { SFSymbol } from 'sf-symbols-typescript';
 import type { AndroidSymbol } from 'expo-symbols';
@@ -39,6 +40,12 @@ export default function TabsLayout() {
       iconColor={{ default: colors.muted, selected: colors.goldLight }}
       labelStyle={{ default: { color: colors.muted }, selected: { color: colors.goldLight } }}
       minimizeBehavior="onScrollDown"
+      // Android (Material 3) : barre bleu nuit de l'app au lieu du gris système, pastille dorée
+      // discrète sous l'onglet choisi, et les 5 noms toujours affichés comme sur iPhone.
+      // iOS : surtout pas de fond, pour garder le Liquid Glass.
+      {...(Platform.OS === 'android'
+        ? { backgroundColor: colors.tabBar, indicatorColor: colors.goldSoft, labelVisibilityMode: 'labeled' as const }
+        : {})}
     >
       {TABS.map((tab) => (
         <NativeTabs.Trigger key={tab.name} name={tab.name} contentStyle={{ backgroundColor: colors.background }}>
