@@ -29,6 +29,8 @@ export const touch = {
 export const layout = {
   maxContentWidth: 640,
   screenPadding: 18,
+  /** Barre d'onglets Material 3 d'Android (hors barre de navigation du système), posée PAR-DESSUS les écrans. */
+  androidTabBarHeight: 80,
 } as const;
 
 /** Raël et le symbole, en haut des écrans. */

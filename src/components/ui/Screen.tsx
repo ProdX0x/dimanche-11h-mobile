@@ -28,6 +28,15 @@ export function useContentTopInset(): number {
   return Platform.OS === 'ios' ? 0 : insets.top;
 }
 
+/**
+ * Marge du bas que le contenu doit ajouter lui-même : sur Android, la barre d'onglets Material
+ * recouvre le bas de l'écran (vu sur les captures de l'émulateur). iOS : géré par le système.
+ */
+function useContentBottomInset(): number {
+  const insets = useSafeAreaInsets();
+  return Platform.OS === 'ios' ? 0 : layout.androidTabBarHeight + insets.bottom;
+}
+
 /** Fond étoilé + marges sûres : chaque onglet s'affiche dans un Screen. */
 export function Screen({ children, fit = false, showEmblems = true }: ScreenProps) {
   if (fit) return <FitScreen>{children}</FitScreen>;
@@ -36,6 +45,7 @@ export function Screen({ children, fit = false, showEmblems = true }: ScreenProp
 
 function ScrollingScreen({ children, showEmblems }: { children: ReactNode; showEmblems: boolean }) {
   const topInset = useContentTopInset();
+  const bottomInset = useContentBottomInset();
   const insets = useSafeAreaInsets();
   const [scrollY] = useState(() => new Animated.Value(0));
 
@@ -55,7 +65,7 @@ function ScrollingScreen({ children, showEmblems }: { children: ReactNode; showE
         keyboardShouldPersistTaps="handled"
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
-        contentContainerStyle={[styles.content, { paddingTop: topInset + spacing.sm, paddingBottom: spacing.xxl }]}
+        contentContainerStyle={[styles.content, { paddingTop: topInset + spacing.sm, paddingBottom: bottomInset + spacing.xxl }]}
       >
         <View style={styles.inner}>
           {showEmblems ? <View style={styles.emblemSpace} /> : null}
@@ -75,33 +85,35 @@ function ScrollingScreen({ children, showEmblems }: { children: ReactNode; showE
 }
 
 function FitScreen({ children }: { children: ReactNode }) {
+  const topInset = useContentTopInset();
+  const bottomInset = useContentBottomInset();
+  const page = (
+    <Animated.ScrollView
+      contentInsetAdjustmentBehavior="never"
+      alwaysBounceVertical={false}
+      overScrollMode="never"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={styles.fitContent}
+    >
+      <View style={[styles.inner, styles.fill]}>{children}</View>
+    </Animated.ScrollView>
+  );
   return (
     <View style={styles.root}>
       <StarrySky />
-      {/*
-        SafeAreaView natif : sa zone sûre inclut la barre d'onglets (UITabBarController sur
-        iOS), le contenu se cale donc exactement entre l'encoche et la barre.
-      */}
-      <SafeAreaView edges={FIT_EDGES} style={styles.fill}>
-        <Animated.ScrollView
-          contentInsetAdjustmentBehavior="never"
-          alwaysBounceVertical={false}
-          overScrollMode="never"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.fitContent}
-        >
-          <View style={[styles.inner, styles.fill]}>{children}</View>
-        </Animated.ScrollView>
-      </SafeAreaView>
+      {Platform.OS === 'ios' ? (
+        // SafeAreaView natif : sa zone sûre inclut la barre d'onglets (UITabBarController),
+        // le contenu se cale donc exactement entre l'encoche et la barre.
+        <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.fill}>
+          {page}
+        </SafeAreaView>
+      ) : (
+        // Android : entre la barre d'état et la barre d'onglets Material, qui recouvre le bas.
+        <View style={[styles.fill, { paddingTop: topInset, paddingBottom: bottomInset }]}>{page}</View>
+      )}
     </View>
   );
 }
-
-/**
- * iOS : la zone sûre du bas inclut la barre d'onglets. Android : la barre Material est déjà posée
- * au-dessus de la barre de navigation du système ; compter le bas en plus mangeait la place du pied de page.
- */
-const FIT_EDGES = Platform.OS === 'ios' ? (['top', 'bottom', 'left', 'right'] as const) : (['top', 'left', 'right'] as const);
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
