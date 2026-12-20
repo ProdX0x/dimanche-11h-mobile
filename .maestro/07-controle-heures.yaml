@@ -9,14 +9,15 @@ name: Contrôle des heures sur le téléphone
     timeout: 20000
 - openLink: lovecontact://verification
 # iOS demande « Ouvrir dans Love Contact ? » pour un lien de l'app.
-# Sur les machines lentes l'alerte arrive après quelques secondes : l'attendre avant de la toucher.
-- extendedWaitUntil:
-    visible: Open
-    timeout: 15000
-    optional: true
-- tapOn:
-    text: Open
-    optional: true
+# Sur iOS, l'alerte arrive parfois après quelques secondes sur les machines lentes : l'attendre, puis la toucher.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: Open
+          timeout: 20000
+      - tapOn: Open
 - extendedWaitUntil:
     visible:
       id: timecheck-result
