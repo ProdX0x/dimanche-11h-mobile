@@ -8,7 +8,10 @@ name: Rappels vérifiés et rappel test
     visible: JAPAN
     timeout: 20000
 - tapOn: Settings
-- tapOn: Turn on notifications
+# Absent quand la permission est déjà accordée (Android l'accorde à l'installation de test).
+- tapOn:
+    text: Turn on notifications
+    optional: true
 # Alerte système d'iOS / d'Android.
 - tapOn:
     text: Allow

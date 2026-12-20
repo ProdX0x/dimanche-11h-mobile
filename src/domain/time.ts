@@ -58,9 +58,21 @@ export function isValidTimeZone(timeZone: string): boolean {
  * Pendant chaque période, on impose le décalage officiel par un simple calcul (sans dépendre des données du téléphone).
  * Trouvés par le contrôle des heures sur l'appareil (écran caché « verification »).
  */
+const FAR_FUTURE = Date.UTC(2100, 0, 1);
+
 const RULE_PATCHES: Readonly<Record<string, readonly { from: number; to: number; offsetMinutes: number }[]>> = {
   // Cuba garde l'heure d'été tout l'hiver 2026-2027 (décision du 24 octobre 2026) : 4 h de moins que la référence interne.
   'America/Havana': [{ from: Date.UTC(2026, 10, 1, 5), to: Date.UTC(2027, 2, 14, 5), offsetMinutes: -240 }],
+  // Changements d'heure définitifs de 2024-2026, absents des téléphones dont les données horaires
+  // n'ont pas été mises à jour (vu sur l'émulateur Android 15) : heure fixe, pour tous les appareils.
+  // Colombie-Britannique, Alberta, Manitoba : heure d'été permanente depuis mars 2026.
+  'America/Vancouver': [{ from: Date.UTC(2026, 2, 8, 10), to: FAR_FUTURE, offsetMinutes: -420 }],
+  'America/Edmonton': [{ from: Date.UTC(2026, 2, 8, 9), to: FAR_FUTURE, offsetMinutes: -360 }],
+  'America/Winnipeg': [{ from: Date.UTC(2026, 2, 8, 8), to: FAR_FUTURE, offsetMinutes: -300 }],
+  // Paraguay : heure fixe depuis octobre 2024.
+  'America/Asuncion': [{ from: Date.UTC(2024, 9, 6, 4), to: FAR_FUTURE, offsetMinutes: -180 }],
+  // Maroc : heure fixe à partir du 20 septembre 2026.
+  'Africa/Casablanca': [{ from: Date.UTC(2026, 8, 20, 1), to: FAR_FUTURE, offsetMinutes: 0 }],
 };
 
 /**
