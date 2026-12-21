@@ -7,6 +7,9 @@
 const demo = Number(process.env.EXPO_PUBLIC_DEMO_NOW ?? '');
 const offset = Number.isFinite(demo) && demo > 0 ? demo - Date.now() : 0;
 
+/** Vrai seulement dans la version de capture (instant fixé à la compilation). */
+export const isDemoClock = offset !== 0;
+
 export function appNow(): number {
   return Date.now() + offset;
 }

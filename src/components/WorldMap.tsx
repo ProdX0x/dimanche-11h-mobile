@@ -5,6 +5,7 @@ import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-na
 import { type City, VISIBLE_CITIES } from '@/domain/cities';
 import { contactWaves, liveWaves, upcomingWaves } from '@/domain/contacts';
 import { WORLD_LAND_PATH } from '@/data/worldMap';
+import { isDemoClock } from '@/domain/clock';
 import { colors } from '@/theme';
 
 const WIDTH = 1000;
@@ -43,7 +44,8 @@ function Halo({ x, y }: { x: number; y: number }) {
   useEffect(() => {
     let loop: Animated.CompositeAnimation | undefined;
     void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (reduce) return;
+      // Version de capture : halos fixes, sinon des dizaines d'animations empêchent le simulateur de se stabiliser.
+      if (reduce || isDemoClock) return;
       loop = Animated.loop(Animated.timing(t, { toValue: 1, duration: 2000, useNativeDriver: false }));
       loop.start();
     });

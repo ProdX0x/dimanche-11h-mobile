@@ -16,7 +16,7 @@ permissions:
 jobs:
   captures:
     runs-on: macos-26
-    timeout-minutes: 150
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,7 +46,7 @@ jobs:
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Captures dans les 5 langues
-        timeout-minutes: 120
+        timeout-minutes: 160
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; devs=[x for r in d.values() for x in r if x['name'].startswith('iPhone') and 'Pro Max' in x['name']]; pick=next((x for x in devs if x['name']=='iPhone 17 Pro Max'), devs[-1]); print(pick['udid'], pick['name'], file=sys.stderr); print(pick['udid'])")
           export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
