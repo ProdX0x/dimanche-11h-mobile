@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       instant:
-        description: "Instant à simuler, en heure universelle, format date -u : MMddHHmmyyyy (vide = maintenant). Ex. 122710102026 = dimanche 27/12/2026, 11h10 à Paris."
+        description: "Instant affiché par l'app, en heure universelle ISO (vide = maintenant). Ex. 2026-12-27T10:10:00Z = dimanche 27/12/2026, 11h10 à Paris."
         required: false
         default: ""
 
@@ -31,7 +31,11 @@ jobs:
           XCODE=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
           sudo xcode-select -s "${XCODE:-/Applications/Xcode.app}"
       - name: Compilation pour simulateur (release)
+        env:
+          INSTANT: ${{ inputs.instant }}
         run: |
+          # Instant affiché par l'app (src/domain/clock.ts) : changer l'horloge du Mac bloque le simulateur.
+          if [ -n "$INSTANT" ]; then export EXPO_PUBLIC_DEMO_NOW=$(node -e "console.log(Date.parse(process.argv[1]))" "$INSTANT"); echo "Instant: $EXPO_PUBLIC_DEMO_NOW"; fi
           xcodebuild -workspace ios/LoveContact.xcworkspace -scheme LoveContact \
             -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
@@ -52,8 +56,6 @@ jobs:
             echo "::group::$LANG_CODE ($ZONE)"
             xcrun simctl shutdown "$UDID" 2>/dev/null || true
             sudo systemsetup -settimezone "$ZONE" >/dev/null
-            # Même instant pour chaque langue (le simulateur suit l'horloge du Mac).
-            if [ -n "${{ inputs.instant }}" ]; then sudo systemsetup -setusingnetworktime off >/dev/null; sudo date -u "${{ inputs.instant }}"; fi
             xcrun simctl boot "$UDID"
             xcrun simctl bootstatus "$UDID" -b
             xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANG_CODE"
@@ -77,7 +79,6 @@ jobs:
       - name: Publier les captures (branche captures/store)
         if: always()
         run: |
-          sudo systemsetup -setusingnetworktime on >/dev/null || true
           cd "$RUNNER_TEMP/store" && git init -q -b captures/store && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures App Store ${{ github.sha }}" || exit 0
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/store
