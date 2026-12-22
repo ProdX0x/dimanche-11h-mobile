@@ -64,7 +64,7 @@ export default function ShareScreen() {
   };
 
   return (
-    <View style={[styles.root, { paddingBottom: insets.bottom + spacing.md }]}>
+    <View testID="share-screen" style={[styles.root, { paddingBottom: insets.bottom + spacing.md }]}>
       <StarrySky count={60} seed={3} />
       <ScrollView contentContainerStyle={styles.content}>
         <AppText variant="title" align="center" accessibilityRole="header">

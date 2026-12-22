@@ -49,6 +49,16 @@ name: Captures App Store
     when:
       platform: iOS
     file: ouvrir.yaml
+- extendedWaitUntil:
+    visible:
+      id: share-screen
+    timeout: 20000
+# La feuille glisse depuis le bas : on laisse finir la transition.
+- extendedWaitUntil:
+    visible:
+      id: attente-volontaire-introuvable
+    timeout: 2500
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 5-partager
