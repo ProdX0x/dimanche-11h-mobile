@@ -11,10 +11,13 @@ name: Captures App Store
       id: home-japan
     timeout: 30000
 - waitForAnimationToEnd
-- takeScreenshot: 1-japon
 # La vague
 - tapOn:
     point: "30%,95%"
+- extendedWaitUntil:
+    visible:
+      id: wave-meditation
+    timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 2-la-vague
@@ -30,6 +33,16 @@ name: Captures App Store
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 4-chez-moi
+# Japon en dernier : au premier affichage, les icônes de la barre d'onglets Android arrivent en retard.
+- tapOn:
+    point: "10%,95%"
+- extendedWaitUntil:
+    visible:
+      id: home-japan
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 1-japon
 # Partager mon heure
 - openLink: lovecontact://share
 - runFlow:
