@@ -24,8 +24,10 @@ for SET in "fr fr-FR Europe/Paris" "en en-US America/New_York" "es es-MX America
   sleep 20
   adb shell settings put global hide_error_dialogs 1
   adb shell input keyevent 82 || true
+  adb shell cmd alarm set-timezone "$ZONE"; adb shell service call alarm 3 s16 "$ZONE" >/dev/null 2>&1 || true
+  sleep 3
   statusbar
-  echo "locale=$(adb shell getprop persist.sys.locale) tz=$(adb shell getprop persist.sys.timezone)"
+  echo "locale=$(adb shell getprop persist.sys.locale) tz=$(adb shell getprop persist.sys.timezone) date=$(adb shell date)"
   adb shell pm grant $APP android.permission.POST_NOTIFICATIONS || true
   OUT=/tmp/out-$L
   maestro test -e APP_ID=$APP .maestro-store/captures.yaml --test-output-dir "$OUT" \
