@@ -1,0 +1,71 @@
+# Captures de la fiche Google Play : émulateur Pixel (Android 15), une série par langue,
+# chacune avec l'heure d'un pays de cette langue. Résultat publié dans la branche captures/play.
+name: Captures Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      instant:
+        description: "Instant affiché par l'app, en heure universelle ISO (vide = maintenant). Ex. 2026-12-27T10:10:00Z = dimanche 27/12/2026, 11h10 à Paris."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Libérer de l'espace disque
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL /usr/local/share/powershell /usr/share/swift
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: npm ci
+      - name: Projet natif Android
+        run: npx expo prebuild --platform android --no-install
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Compilation (release)
+        working-directory: android
+        env:
+          INSTANT: ${{ inputs.instant }}
+        run: |
+          # Instant affiché par l'app (src/domain/clock.ts), seulement pour cette version de capture.
+          if [ -n "$INSTANT" ]; then export EXPO_PUBLIC_DEMO_NOW=$(node -e "console.log(Date.parse(process.argv[1]))" "$INSTANT"); echo "Instant: $EXPO_PUBLIC_DEMO_NOW"; fi
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64
+      - name: Installer Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Captures dans les 5 langues
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: bash .maestro-store/android.sh
+      - name: Publier les captures (branche captures/play)
+        if: always()
+        run: |
+          cd /tmp/play && git init -q -b captures/play && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures Google Play ${{ github.sha }}" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/play

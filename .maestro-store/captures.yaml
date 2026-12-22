@@ -32,13 +32,19 @@ name: Captures App Store
 - takeScreenshot: 4-chez-moi
 # Partager mon heure
 - openLink: lovecontact://share
-- runFlow: ouvrir.yaml
+- runFlow:
+    when:
+      platform: iOS
+    file: ouvrir.yaml
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 5-partager
 # Méditation (la voix guidée démarre : capture pendant l'installation)
 - openLink: lovecontact://meditation
-- runFlow: ouvrir.yaml
+- runFlow:
+    when:
+      platform: iOS
+    file: ouvrir.yaml
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: 6-meditation
