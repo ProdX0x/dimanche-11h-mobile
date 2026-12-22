@@ -2,7 +2,7 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { SFSymbol } from 'sf-symbols-typescript';
-import type { AndroidSymbol } from 'expo-symbols';
+import type { ImageSourcePropType } from 'react-native';
 
 import { colors } from '@/theme';
 
@@ -11,21 +11,44 @@ type TabDefinition = {
   titleKey: 'tabs.japan' | 'tabs.live' | 'tabs.myContact' | 'tabs.world' | 'tabs.settings';
   /** Icône système iOS (SF Symbols) : contour, puis plein une fois l'onglet choisi. */
   sf: { default: SFSymbol; selected: SFSymbol };
-  /** Icône système Android (Material Symbols). */
-  md: AndroidSymbol;
+  /**
+   * Icône Android (Material Symbols) rendue d'avance en PNG (assets/tab-icons) : avec `md`,
+   * Expo charge la police puis dessine l'icône en asynchrone, et la barre s'affichait sans icônes.
+   */
+  md: ImageSourcePropType;
 };
 
 const TABS: readonly TabDefinition[] = [
-  { name: 'index', titleKey: 'tabs.japan', sf: { default: 'moon.stars', selected: 'moon.stars.fill' }, md: 'bedtime' },
+  {
+    name: 'index',
+    titleKey: 'tabs.japan',
+    sf: { default: 'moon.stars', selected: 'moon.stars.fill' },
+    md: require('../../../assets/tab-icons/bedtime.png'),
+  },
   {
     name: 'live',
     titleKey: 'tabs.live',
     sf: { default: 'dot.radiowaves.left.and.right', selected: 'dot.radiowaves.left.and.right' },
-    md: 'sensors',
+    md: require('../../../assets/tab-icons/sensors.png'),
   },
-  { name: 'my-contact', titleKey: 'tabs.myContact', sf: { default: 'clock', selected: 'clock.fill' }, md: 'schedule' },
-  { name: 'world', titleKey: 'tabs.world', sf: { default: 'globe', selected: 'globe' }, md: 'public' },
-  { name: 'settings', titleKey: 'tabs.settings', sf: { default: 'gearshape', selected: 'gearshape.fill' }, md: 'settings' },
+  {
+    name: 'my-contact',
+    titleKey: 'tabs.myContact',
+    sf: { default: 'clock', selected: 'clock.fill' },
+    md: require('../../../assets/tab-icons/schedule.png'),
+  },
+  {
+    name: 'world',
+    titleKey: 'tabs.world',
+    sf: { default: 'globe', selected: 'globe' },
+    md: require('../../../assets/tab-icons/public.png'),
+  },
+  {
+    name: 'settings',
+    titleKey: 'tabs.settings',
+    sf: { default: 'gearshape', selected: 'gearshape.fill' },
+    md: require('../../../assets/tab-icons/settings.png'),
+  },
 ];
 
 /**
@@ -49,7 +72,7 @@ export default function TabsLayout() {
     >
       {TABS.map((tab) => (
         <NativeTabs.Trigger key={tab.name} name={tab.name} contentStyle={{ backgroundColor: colors.background }}>
-          <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
+          {Platform.OS === 'android' ? <NativeTabs.Trigger.Icon src={tab.md} /> : <NativeTabs.Trigger.Icon sf={tab.sf} />}
           <NativeTabs.Trigger.Label>{t(tab.titleKey)}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       ))}
