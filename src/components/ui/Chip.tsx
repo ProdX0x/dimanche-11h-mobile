@@ -43,12 +43,11 @@ export function Chip({ label, sublabel, selected = false, highlighted = false, o
 }
 
 const styles = StyleSheet.create({
-  // maxWidth + flexWrap : une ville au nom long (« Lubumbashi Congo-Kinshasa ») reste dans
-  // l'écran, le pays passe sous la ville au lieu d'être coupé.
+  // maxWidth : une ville au nom long (« Lubumbashi Congo-Kinshasa ») reste dans l'écran ;
+  // seul le pays, s'il le faut, passe sur deux lignes à côté de la ville.
   chip: {
     maxWidth: '100%',
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     gap: spacing.xs + spacing.xxs,
     minHeight: 40,
@@ -59,7 +58,7 @@ const styles = StyleSheet.create({
     borderColor: colors.chipBorder,
     backgroundColor: colors.chip,
   },
-  label: { flexShrink: 1 },
+  label: { flexShrink: 0, maxWidth: '100%' },
   sublabel: { flexShrink: 1 },
   highlighted: { borderColor: colors.goldLight },
   selected: { borderColor: colors.gold, backgroundColor: colors.goldSoft },
