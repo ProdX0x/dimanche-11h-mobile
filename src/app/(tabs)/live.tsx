@@ -132,7 +132,17 @@ export default function LiveScreen() {
 }
 
 const styles = StyleSheet.create({
-  mapHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md, gap: spacing.md },
+  // Sur un écran étroit (ou en anglais, « In contact now »), le badge passe sous l'heure
+  // au lieu de déborder de l'écran (vu sur Galaxy S10, Android étroits et iPhone).
+  mapHead: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+    columnGap: spacing.md,
+    rowGap: spacing.sm,
+  },
   clock: {
     backgroundColor: colors.overlay,
     borderRadius: radius.sm,
@@ -140,7 +150,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     fontVariant: ['tabular-nums'],
   },
-  badge: { backgroundColor: colors.live, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xxs },
+  badge: {
+    flexShrink: 0,
+    backgroundColor: colors.live,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xxs,
+  },
   badgeReplay: { backgroundColor: colors.goldLight },
   legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xl, marginVertical: spacing.md },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

@@ -1,0 +1,28 @@
+# Captures des cas limites vus chez les testeurs (27/12/2026) : navigation à 3 boutons
+# et texte agrandi. Pas d'assertion de mise en page : les captures servent à la revue.
+appId: ${APP_ID}
+name: Affichage, cas limites
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 30000
+# L'accueil se recalcule juste après l'ouverture : on attend avant la capture.
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${PREFIX}-1-accueil
+- assertVisible: Share my time
+- tapOn: The wave
+- assertVisible: Right now
+- takeScreenshot: ${PREFIX}-2-la-vague
+- scroll
+- scroll
+- takeScreenshot: ${PREFIX}-3-la-vague-listes
+- tapOn: World
+- scroll
+- scroll
+- takeScreenshot: ${PREFIX}-4-le-monde
+- tapOn: My time
+- scroll
+- takeScreenshot: ${PREFIX}-5-chez-moi-defilement

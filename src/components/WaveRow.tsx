@@ -29,7 +29,11 @@ export function WaveRow({ wave, now, homeTimeZone, layout, liveLabel }: WaveRowP
   return (
     <Card variant={live ? 'live' : 'default'} style={styles.row}>
       <View style={styles.timeCol}>
-        <GoldText variant="time">{f.time(wave.start, homeTimeZone)}</GoldText>
+        {/* Une heure ne se coupe jamais en deux (« 11h » / « 00 ») : elle rapetisse si la colonne
+            est trop étroite (texte agrandi dans les réglages du téléphone, format « 12:00 »). */}
+        <GoldText variant="time" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+          {f.time(wave.start, homeTimeZone)}
+        </GoldText>
         <AppText variant="caption" color="muted">
           {f.t('live.yourTime')}
         </AppText>
@@ -60,7 +64,7 @@ export function WaveRow({ wave, now, homeTimeZone, layout, liveLabel }: WaveRowP
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md + spacing.xxs, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
-  timeCol: { width: 92, gap: spacing.xxs },
+  timeCol: { width: 96, gap: spacing.xxs },
   citiesCol: { flex: 1, gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + spacing.xxs },
 });

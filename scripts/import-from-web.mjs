@@ -11,7 +11,10 @@ const LANGS = ['fr', 'en', 'es', 'ja', 'ko'];
 // --- Villes
 const xyStr = src.match(/const XY=Object\.fromEntries\('([^']+)'/)[1];
 const coords = Object.fromEntries(xyStr.split(' ').map(e => { const [i, v] = e.split(':'); return [i, v.split(',').map(Number)]; }));
-const sans = new Set(SANS);
+// Pays absents du comptage elohim.net du 17/12/2026 mais où des membres sont confirmés par Stéphane.
+// 27/12/2026 : Émirats arabes unis (membres à Dubaï et Abou Dhabi).
+const MEMBRES_CONFIRMES = new Set(['AE']);
+const sans = new Set(SANS.filter(code => !MEMBRES_CONFIRMES.has(code)));
 const cities = CITIES.map(c => ({
   id: c[0], country: c[1], timeZone: c[2],
   names: Object.fromEntries(LANGS.map((l, i) => [l, c[3 + i]])),

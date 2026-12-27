@@ -61,7 +61,12 @@ export default function TabsLayout() {
     <NativeTabs
       tintColor={colors.goldLight}
       iconColor={{ default: colors.muted, selected: colors.goldLight }}
-      labelStyle={{ default: { color: colors.muted }, selected: { color: colors.goldLight } }}
+      // Android : noms un peu plus petits (11 au lieu de 12), sinon « Le monde » est coupé
+      // en « Le mon… » sur les téléphones étroits ou en texte agrandi (vu chez une testeuse).
+      labelStyle={{
+        default: { color: colors.muted, ...(Platform.OS === 'android' ? { fontSize: 11 } : {}) },
+        selected: { color: colors.goldLight, ...(Platform.OS === 'android' ? { fontSize: 11 } : {}) },
+      }}
       minimizeBehavior="onScrollDown"
       // Android (Material 3) : barre bleu nuit de l'app au lieu du gris système, pastille dorée
       // discrète sous l'onglet choisi, et les 5 noms toujours affichés comme sur iPhone.

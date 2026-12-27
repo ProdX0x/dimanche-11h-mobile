@@ -68,6 +68,8 @@ export const gradients = {
   sky: [colors.backgroundGlow, colors.background, colors.background] as const,
   gold: [colors.goldLight, colors.gold, colors.goldDark] as const,
   button: [colors.goldLight, colors.gold] as const,
+  /** Voile sous l'heure et la batterie : le texte qui défile s'efface au lieu de se superposer. */
+  statusScrim: [colors.backgroundGlow, 'rgba(18,35,94,0.85)', 'rgba(18,35,94,0)'] as const,
   segmentActive: ['#24397f', '#162a68'] as const,
   meditation: ['#0b1640', '#040820', colors.backgroundDeep] as const,
   share: [colors.shareTop, colors.shareMid, colors.shareBottom] as const,
