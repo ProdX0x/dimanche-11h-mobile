@@ -7,14 +7,53 @@ import { colors } from '@/theme';
 
 const ANDROID_CHANNEL = 'contact';
 
-/** Affiche les notifications même quand l'app est ouverte. */
+/**
+ * Silence pendant la méditation : jusqu'à cet instant, aucun rappel ne s'affiche ni ne sonne
+ * (remarque d'une testeuse, 27/12/2026 : un rappel de ville suivie l'a dérangée en pleine méditation).
+ * 0 = pas de méditation en cours.
+ */
+let quietUntil = 0;
+const isQuiet = () => quietUntil > Date.now();
+
+type QuietListener = () => void;
+const quietEndListeners = new Set<QuietListener>();
+
+/** Le planificateur reprogramme les rappels dès la sortie de méditation. */
+export function onQuietEnd(listener: QuietListener): () => void {
+  quietEndListeners.add(listener);
+  return () => quietEndListeners.delete(listener);
+}
+
+/**
+ * Début de méditation : coupe tous les rappels prévus jusqu'à `until` (aussi app en arrière-plan
+ * ou écran verrouillé, en les retirant du téléphone), et masque ceux qui arriveraient quand même.
+ */
+export async function startMeditationQuiet(until: number): Promise<void> {
+  quietUntil = until;
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    all
+      .filter((n) => {
+        const d = n.content.data as Partial<ReminderData> | undefined;
+        return d?.kind === 'contact' && typeof d.at === 'number' && d.at <= until;
+      })
+      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
+  );
+}
+
+/** Fin de méditation : les rappels suivants sont reprogrammés (ceux de la méditation sont passés). */
+export function endMeditationQuiet(): void {
+  if (!quietUntil) return;
+  quietUntil = 0;
+  quietEndListeners.forEach((l) => l());
+}
+
+/** Affiche les notifications même quand l'app est ouverte, sauf pendant une méditation. */
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async () => {
+    const show = !isQuiet();
+    return { shouldShowBanner: show, shouldShowList: show, shouldPlaySound: show, shouldSetBadge: false };
+  },
 });
 
 export type PermissionState = 'granted' | 'denied' | 'undetermined';
@@ -82,7 +121,8 @@ export async function getScheduledSummary(): Promise<ScheduledSummary> {
 export async function scheduleReminders(reminders: Reminder[]): Promise<void> {
   await ensureAndroidChannel();
   await Notifications.cancelAllScheduledNotificationsAsync();
-  for (const r of reminders) {
+  // Pendant une méditation, on ne remet pas les rappels qu'elle a retirés.
+  for (const r of reminders.filter((x) => !isQuiet() || x.at > quietUntil)) {
     const data: ReminderData = { kind: 'contact', at: r.at };
     await Notifications.scheduleNotificationAsync({
       identifier: r.id,

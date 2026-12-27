@@ -11,6 +11,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
 import { AppText, Button, StarrySky } from '@/components/ui';
 import { useFormat } from '@/i18n/useFormat';
+import { endMeditationQuiet, startMeditationQuiet } from '@/services/notifications';
 import { stat } from '@/services/stats';
 import { useSettings } from '@/state/SettingsProvider';
 import { colors, gradients, motion, spacing } from '@/theme';
@@ -18,6 +19,8 @@ import { colors, gradients, motion, spacing } from '@/theme';
 type Phase = 'voice' | 'contact' | 'finished';
 const KEEP_AWAKE_TAG = 'meditation';
 const END_VIBRATION = [0, 120, 80, 120];
+/** Durée maximale de la voix guidée, pour couper les rappels jusqu'à la fin du contact (avec marge). */
+const VOICE_MAX_MS = 10 * 60_000;
 
 /** Halo doré qui respire : 4 s d'inspiration, 6 s d'expiration. */
 function useBreath() {
@@ -80,6 +83,14 @@ export default function MeditationScreen() {
   useEffect(() => {
     void setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true }).then(() => player.play());
   }, [player]);
+
+  // Pas de rappel pendant la méditation : coupés à l'ouverture, reprogrammés à la sortie ou à la fin.
+  const meditating = phase !== 'finished';
+  useEffect(() => {
+    if (!meditating) return;
+    void startMeditationQuiet(Date.now() + VOICE_MAX_MS + settings.meditationMinutes * 60_000);
+    return () => endMeditationQuiet();
+  }, [meditating, settings.meditationMinutes]);
 
   useEffect(() => {
     // L'écran reste allumé pendant la voix et le contact, puis se remet en veille à la fin.

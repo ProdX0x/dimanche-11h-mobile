@@ -6,7 +6,7 @@ import { stat } from './stats';
 import { useHome } from '@/hooks/useHome';
 import { useFormat } from '@/i18n/useFormat';
 import { useSettings } from '@/state/SettingsProvider';
-import { getPermission, scheduleReminders } from './notifications';
+import { getPermission, onQuietEnd, scheduleReminders } from './notifications';
 
 /**
  * Tient les notifications à jour : à chaque changement de réglage, de langue ou de ville,
@@ -34,9 +34,11 @@ export function NotificationScheduler() {
     };
     run();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && run());
+    const offQuiet = onQuietEnd(run);
     return () => {
       clearTimeout(timer.current);
       sub.remove();
+      offQuiet();
     };
   }, [ready, settings, timeZone, format]);
 
