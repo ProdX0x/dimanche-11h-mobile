@@ -17,12 +17,16 @@ on:
         description: Seulement filmer l'ouverture Android (sans les tests)
         type: boolean
         default: false
+      lien:
+        description: Seulement l'ouverture par lien sur iPhone, trois fois sur un simulateur neuf
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: e2e-${{ github.ref }}-${{ inputs.ios }}-${{ inputs.film }}
+  group: e2e-${{ github.ref }}-${{ inputs.ios }}-${{ inputs.film }}-${{ inputs.lien }}
   cancel-in-progress: false
 
 env:
@@ -31,6 +35,7 @@ env:
 jobs:
   android:
     name: Android (émulateur Pixel)
+    if: ${{ !inputs.lien }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -146,7 +151,32 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Ouverture par lien, sur simulateur neuf (recherche de panne)
+        if: inputs.lien
+        timeout-minutes: 60
+        run: |
+          # iOS ne demande « Ouvrir dans Love Contact ? » que la première fois : on efface le simulateur avant chaque essai.
+          UDID=$(xcrun simctl list devices available | grep -m1 "iPhone 17 Pro (" | grep -oE "[0-9A-F-]{36}")
+          APP=build/Build/Products/Release-iphonesimulator/LoveContact.app
+          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+          STATUS=0
+          for i in 1 2 3; do
+            xcrun simctl shutdown "$UDID" || true
+            xcrun simctl erase "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+            sleep 90
+            xcrun simctl install "$UDID" "$APP"
+            sysctl -n vm.loadavg
+            if maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro/07-controle-heures.yaml --test-output-dir "maestro-ios/neuf-$i"; then echo "NEUF $i OK"; else
+              echo "NEUF $i ECHEC"; STATUS=1
+              xcrun simctl io "$UDID" screenshot "neuf-$i-apres.png" || true
+            fi
+            echo "== journal $i"
+            xcrun simctl spawn "$UDID" log show --last 6m --style compact --predicate '(process == "SpringBoard" OR process == "runningboardd" OR process == "LoveContact" OR process == "ReportCrash") AND eventMessage CONTAINS "lovecontact" AND (eventMessage CONTAINS[c] "openURL" OR eventMessage CONTAINS[c] "open url" OR eventMessage CONTAINS[c] "exited" OR eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "watchdog" OR eventMessage CONTAINS[c] "denied" OR eventMessage CONTAINS[c] "failed" OR eventMessage CONTAINS[c] "Bootstrap" OR eventMessage CONTAINS[c] "launch")' | cut -c1-260 | tail -60 || true
+            ls ~/Library/Logs/DiagnosticReports/ || true
+          done
+          exit $STATUS
       - name: Tests sur simulateur
+        if: ${{ !inputs.lien }}
         # Un simulateur figé ne doit pas bloquer la série indéfiniment (machines gratuites : ~3x plus lentes).
         timeout-minutes: 75
         run: |
