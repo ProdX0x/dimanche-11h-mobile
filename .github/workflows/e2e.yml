@@ -90,7 +90,7 @@ jobs:
             adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity
             sleep 15
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
-            maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=tablette .maestro-tablette/ecrans.yaml --test-output-dir maestro-android
+            maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=tablette -e SENS1=paysage -e SENS2=portrait .maestro-tablette/ecrans.yaml --test-output-dir maestro-android
       - name: Tests sur émulateur
         if: ${{ !inputs.tablette }}
         uses: reactivecircus/android-emulator-runner@v2
@@ -212,7 +212,7 @@ jobs:
             sleep 60
             xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
             NOM=$(echo "$m" | tr 'A-Z ' 'a-z-')
-            maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX="$NOM" .maestro-tablette/ecrans.yaml --test-output-dir "maestro-ios/$NOM" || STATUS=1
+            maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX="$NOM" -e SENS1=portrait -e SENS2=paysage .maestro-tablette/ecrans.yaml --test-output-dir "maestro-ios/$NOM" || STATUS=1
             xcrun simctl shutdown "$UDID" || true
           done
           exit $STATUS

@@ -27,6 +27,8 @@ const TALL = 640;
 /** Marge du halo autour du globe. */
 const HALO_MARGIN = 12;
 const MIN_GLOBE = 140;
+/** Écran en largeur : part du globe, à gauche ; le reste est à droite. */
+const GLOBE_SHARE = 0.52;
 const PLAY = touch.min;
 
 export interface WaveHeroProps {
@@ -120,8 +122,10 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
   // --- Mise en page
   const width = Math.min(viewport.width, layout.maxWideWidth) - 2 * layout.screenPadding;
   const wide = viewport.width >= 560 && viewport.width > viewport.height * 1.1;
+  const globeWidth = (width - spacing.xl) * GLOBE_SHARE;
+  const sideWidth = width - spacing.xl - globeWidth;
   const tall = viewport.height >= TALL;
-  const mapSpace = wide ? width * 0.46 : width;
+  const mapSpace = wide ? sideWidth : width;
   const mapWidth = Math.min(mapSpace, Math.max(76, Math.min(230, viewport.height * (wide ? 0.34 : tall ? 0.19 : 0.16))) * MAP_ASPECT);
   const [hero, onHero] = useRect();
   const [globeBox, onGlobe] = useRect();
@@ -206,15 +210,21 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
       ) : null}
 
       {tall ? heading : null}
-      <View onLayout={onBody} style={[styles.body, wide && styles.bodyWide]} pointerEvents="box-none">
+      <View
+        // Quand l'écran tourne, le bloc est recréé : Android gardait sinon les anciennes largeurs (vu sur tablette).
+        key={wide ? 'wide' : 'tall'}
+        onLayout={onBody}
+        style={[styles.body, wide && styles.bodyWide]}
+        pointerEvents="box-none"
+      >
         {/* Mesures prises sur des vues simples : le détecteur de gestes n'a pas de place à lui. */}
-        <View onLayout={onGlobe} style={[styles.globe, wide && styles.globeWide]}>
+        <View onLayout={onGlobe} style={wide ? { width: globeWidth, minHeight: 200 } : styles.globe}>
           <GestureDetector gesture={turn}>
             <View style={styles.fill} accessible accessibilityRole="image" accessibilityLabel={f.t('wave.globe')} testID="wave-globe" />
           </GestureDetector>
         </View>
 
-        <View onLayout={onSide} style={[styles.side, wide && styles.sideWide]}>
+        <View onLayout={onSide} style={[styles.side, wide && [styles.sideWide, { width: sideWidth }]]}>
           <GoldText variant="city" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {title}
           </GoldText>
@@ -323,9 +333,8 @@ const styles = StyleSheet.create({
   body: { flexGrow: 1 },
   bodyWide: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.xl },
   globe: { flexGrow: 1, flexShrink: 1, flexBasis: MIN_GLOBE, minHeight: MIN_GLOBE },
-  globeWide: { flexBasis: 0, flexGrow: 1.1, minHeight: 200 },
   side: { alignItems: 'center' },
-  sideWide: { flexBasis: 0, flexGrow: 1, justifyContent: 'center' },
+  sideWide: { justifyContent: 'center' },
   names: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, maxWidth: '100%', paddingVertical: 1 },
   shrink: { flexShrink: 1 },
   times: { flexDirection: 'row', justifyContent: 'center', columnGap: spacing.xl, maxWidth: '100%', marginBottom: spacing.sm },
