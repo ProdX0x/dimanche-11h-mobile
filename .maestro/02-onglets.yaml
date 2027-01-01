@@ -13,9 +13,11 @@ name: Navigation par onglets
     id: wave-meditation
 - assertVisible:
     id: wave-globe
-# Le globe se charge (images + OpenGL) puis s'affiche.
-- waitForAnimationToEnd:
-    timeout: 4000
+# Le globe est réellement dessiné (images + OpenGL) ; sans OpenGL, ce repère n'existe pas.
+- extendedWaitUntil:
+    visible:
+      id: wave-ready
+    timeout: 60000
 - takeScreenshot: 02-en-direct
 # Toucher la petite carte place la vague sur l'Afrique et l'Europe, en pause.
 - tapOn:
@@ -37,6 +39,11 @@ name: Navigation par onglets
     timeout: 10000
 - takeScreenshot: 02-vague-villes
 - tapOn: Close
+- extendedWaitUntil:
+    notVisible: Together at Sunday 11:00
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     id: wave-replay
 - extendedWaitUntil:

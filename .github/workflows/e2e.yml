@@ -144,10 +144,12 @@ jobs:
           # et une seconde tentative si le pilote ne répond pas (panne de machine, pas de l'app).
           export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
           run() { maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
-          run || { grep -q "iOS driver not ready" maestro.log && run; }
+          STATUS=0
+          run || { grep -q "iOS driver not ready" maestro.log && run; } || STATUS=1
           # Cas limite vu chez les testeurs : texte agrandi (captures pour la revue, sans bloquer la série).
           xcrun simctl ui "$UDID" content_size accessibility-medium || true
           maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX=texte-agrandi .maestro-affichage --test-output-dir maestro-ios/cas-limites || true
+          exit $STATUS
       - name: Publier les captures (branche captures/ios) pour la revue du design
         if: always()
         run: |

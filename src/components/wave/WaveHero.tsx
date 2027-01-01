@@ -1,5 +1,5 @@
 import { useIsFocused } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, AppState, type LayoutChangeEvent, type LayoutRectangle, Pressable, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Path } from 'react-native-svg';
@@ -78,6 +78,8 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
   const [snapshot, setSnapshot] = useState({ mode: 'live', playing: false, index: -1, finished: false });
   const [opened, setOpened] = useState<{ contact: ContactWave; resume: boolean } | null>(null);
   const [flat, setFlat] = useState(false);
+
+  const showFlat = useCallback(() => setFlat(true), []);
 
   useEffect(() => engine.setWave(wave), [engine, wave]);
   useEffect(() => engine.subscribe(setSnapshot), [engine]);
@@ -171,9 +173,19 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
   };
 
   const heading = (
-    <AppText variant="title" align="center" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={styles.heading}>
-      {replaying ? f.t('wave.title') : f.t('live.title')}
-    </AppText>
+    <View style={styles.heading}>
+      <AppText
+        variant="title"
+        align="center"
+        accessibilityRole="header"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        // La ligne des emblèmes a une hauteur fixe : un texte plus grand qu'elle disparaîtrait sur iPhone.
+        maxFontSizeMultiplier={1.15}
+      >
+        {replaying ? f.t('wave.title') : f.t('live.title')}
+      </AppText>
+    </View>
   );
 
   return (
@@ -187,7 +199,7 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
           height={hero.height + viewport.top + PEEK}
           globe={{ ...globe, x: globe.x + offset.x, y: globe.y + offset.y }}
           map={{ ...map, x: map.x + offset.x, y: map.y + offset.y }}
-          onError={() => setFlat(true)}
+          onError={showFlat}
           style={{ left: -margin, top: -viewport.top }}
         />
       ) : null}
@@ -305,7 +317,7 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
 const styles = StyleSheet.create({
   hero: { width: '100%' },
   // Le titre se place entre Raël et le symbole, sur la même ligne.
-  heading: { height: emblems.tabHeight, lineHeight: emblems.tabHeight, marginHorizontal: 72 },
+  heading: { height: emblems.tabHeight, justifyContent: 'center', marginHorizontal: 72 },
   fill: { flex: 1 },
   body: { flexGrow: 1 },
   bodyWide: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.xl },

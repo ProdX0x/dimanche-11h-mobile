@@ -13,8 +13,8 @@ export interface AppTextProps extends TextProps {
 export function AppText({ variant = 'body', color = 'ink', align, uppercase, style, ...rest }: AppTextProps) {
   return (
     <Text
-      {...rest}
       maxFontSizeMultiplier={1.6}
+      {...rest}
       // Coupure de lignes typographique : pas de mot orphelin en fin de paragraphe.
       lineBreakStrategyIOS="push-out"
       textBreakStrategy="balanced"

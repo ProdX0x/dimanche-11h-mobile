@@ -15,6 +15,10 @@ name: Affichage, cas limites
 - assertVisible: Share my time
 - tapOn: The wave
 - assertVisible: Right now
+- extendedWaitUntil:
+    visible:
+      id: wave-ready
+    timeout: 60000
 - takeScreenshot: ${PREFIX}-2-la-vague
 - scroll
 - scroll
