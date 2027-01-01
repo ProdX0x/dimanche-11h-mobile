@@ -178,6 +178,8 @@ jobs:
           xcrun simctl io "$UDID" recordVideo --codec h264 --force ouverture-ios.mp4 & REC=$!
           sleep 4; xcrun simctl launch "$UDID" com.prodx0x.lovecontact || true
           sleep 15; kill -INT $REC; wait $REC || true
+          # Charge au repos sur l'accueil : rien de la vidéo ne doit continuer à tourner après l'ouverture.
+          sysctl -n hw.ncpu vm.loadavg; for i in 1 2 3; do sleep 4; ps -Ao %cpu,comm | grep -E "LoveContact.app|videotoolbox|mediaserverd|VTDecoder" | grep -v grep || true; done; ps -Aro %cpu,comm | head -8
           # Cas limite vu chez les testeurs : texte agrandi (captures pour la revue, sans bloquer la série).
           xcrun simctl ui "$UDID" content_size accessibility-medium || true
           maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX=texte-agrandi .maestro-affichage --test-output-dir maestro-ios/cas-limites || true
