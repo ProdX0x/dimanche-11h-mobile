@@ -58,6 +58,10 @@ export const colors = {
   mapStroke: '#7fa6ff',
   mapDot: '#d6dcf2',
   mapDotLive: '#f2c46d',
+  // La vague : pays en contact, contact fait, à venir (mêmes teintes que le globe)
+  waveLive: '#ffe3a0',
+  waveDone: '#c08a3a',
+  waveNext: '#3566c8',
   white: '#ffffff',
   whiteSoft: 'rgba(255,255,255,0.4)',
   transparent: 'transparent',

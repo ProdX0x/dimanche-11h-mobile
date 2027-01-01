@@ -7,8 +7,10 @@ import { countdownParts, relativeDay, resolveZone, zonedParts } from '@/domain/t
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
+type DateKind = 'long' | 'weekday' | 'shortWeekday' | 'short';
+
 const dateFormatters = new Map<string, Intl.DateTimeFormat>();
-function dateFormatter(locale: string, kind: 'long' | 'weekday' | 'short', timeZone: string): Intl.DateTimeFormat {
+function dateFormatter(locale: string, kind: DateKind, timeZone: string): Intl.DateTimeFormat {
   const key = `${locale}|${kind}|${timeZone}`;
   let f = dateFormatters.get(key);
   if (!f) {
@@ -17,7 +19,9 @@ function dateFormatter(locale: string, kind: 'long' | 'weekday' | 'short', timeZ
         ? { weekday: 'long', day: 'numeric', month: 'long' }
         : kind === 'weekday'
           ? { weekday: 'long' }
-          : { weekday: 'short', day: 'numeric' };
+          : kind === 'shortWeekday'
+            ? { weekday: 'short' }
+            : { weekday: 'short', day: 'numeric' };
     f = new Intl.DateTimeFormat(locale, { ...options, timeZone });
     dateFormatters.set(key, f);
   }
@@ -25,7 +29,7 @@ function dateFormatter(locale: string, kind: 'long' | 'weekday' | 'short', timeZ
 }
 
 /** Formate une date en tenant compte des changements d'heure récents (voir resolveZone). */
-function formatIn(locale: string, kind: 'long' | 'weekday' | 'short', timeZone: string, epochMs: number): string {
+function formatIn(locale: string, kind: DateKind, timeZone: string, epochMs: number): string {
   const z = resolveZone(timeZone, epochMs);
   return dateFormatter(locale, kind, z.timeZone).format(z.epochMs);
 }
@@ -48,6 +52,11 @@ export function createFormat(lang: Language, t: TFunction) {
     longDate: (epochMs: number, timeZone: string) => formatIn(locale, 'long', timeZone, epochMs),
     /** « dimanche ». */
     weekday: (epochMs: number, timeZone: string) => formatIn(locale, 'weekday', timeZone, epochMs),
+    /** « dim. 03h00 » : jour court et heure, pour les lignes serrées. */
+    dayTime: (epochMs: number, timeZone: string) => {
+      const p = zonedParts(epochMs, timeZone);
+      return `${formatIn(locale, 'shortWeekday', timeZone, epochMs)} ${clock(p.hour, p.minute)}`;
+    },
     /** « dim. 21 ». */
     shortDate: (epochMs: number, timeZone: string) => formatIn(locale, 'short', timeZone, epochMs),
     /** « la veille » / « le lendemain » / vide. */

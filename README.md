@@ -56,3 +56,8 @@ npm test             # tests (heures, rappels, traductions)
 - `.eas/workflows/testflight.yml` : fabrique l'app iOS dans le cloud et l'envoie sur TestFlight.
 - `.eas/workflows/android.yml` : fabrique l'app Android.
 - Identifiant de l'app : `com.prodx0x.lovecontact` (iOS et Android).
+
+## La vague (globe)
+
+`src/components/wave/` : `WaveEngine` (temps, caméra, lumières), `EarthRenderer` + `shaders` (OpenGL, expo-gl), `WaveHero` (premier écran). Tout part de `VISIBLE_CITIES` : ajouter ou retirer une ville dans `cities.json` change le point, les ondes et les listes.
+`assets/wave/zones.png` donne pour chaque pixel de la Terre un numéro de `src/data/waveZones.json` (source : timezone-boundary-builder 2025b, © contributeurs d'OpenStreetMap, ODbL) ; `surface.jpg` : lumières NASA et relief. Sans OpenGL, l'écran revient à la carte simple.

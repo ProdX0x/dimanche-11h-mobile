@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { useCallback, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { Animated, Dimensions, Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,7 +18,22 @@ export interface ScreenProps {
   fit?: boolean;
   /** Raël et le symbole en haut de l'écran (estompés au défilement). Par défaut : oui. */
   showEmblems?: boolean;
+  /** Le contenu commence en haut, entre Raël et le symbole, et peut prendre toute la largeur (La vague). */
+  immersive?: boolean;
 }
+
+export interface ScreenViewport {
+  /** Largeur de l'écran et hauteur visible entre la barre d'état et la barre d'onglets. */
+  width: number;
+  height: number;
+  /** Distance entre le haut de l'écran et le haut du contenu. */
+  top: number;
+}
+
+const ViewportContext = createContext<ScreenViewport>({ width: 0, height: 0, top: 0 });
+
+/** Zone visible de l'écran, pour un contenu qui doit tenir sur la première page. */
+export const useScreenViewport = (): ScreenViewport => useContext(ViewportContext);
 
 /**
  * Marge du haut que le contenu d'un Screen doit encore ajouter lui-même.
@@ -55,7 +70,7 @@ function useContentBottomInset(): { inset: number; onLayout?: (e: LayoutChangeEv
     },
     [insets.bottom],
   );
-  if (Platform.OS === 'ios') return { inset: 0 };
+  if (Platform.OS !== 'android') return { inset: 0 };
   return { inset: covered ?? layout.androidTabBarHeight + insets.bottom, onLayout };
 }
 
@@ -79,20 +94,35 @@ function StatusScrim() {
 type Measurable = { measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => void };
 
 /** Fond étoilé + marges sûres : chaque onglet s'affiche dans un Screen. */
-export function Screen({ children, fit = false, showEmblems = true }: ScreenProps) {
+export function Screen({ children, fit = false, showEmblems = true, immersive = false }: ScreenProps) {
   if (fit) return <FitScreen>{children}</FitScreen>;
-  return <ScrollingScreen showEmblems={showEmblems}>{children}</ScrollingScreen>;
+  return (
+    <ScrollingScreen showEmblems={showEmblems} immersive={immersive}>
+      {children}
+    </ScrollingScreen>
+  );
 }
 
-function ScrollingScreen({ children, showEmblems }: { children: ReactNode; showEmblems: boolean }) {
+function ScrollingScreen({ children, showEmblems, immersive }: { children: ReactNode; showEmblems: boolean; immersive: boolean }) {
   const topInset = useContentTopInset();
   const bottom = useContentBottomInset();
   const bottomInset = bottom.inset;
   const insets = useSafeAreaInsets();
   const [scrollY] = useState(() => new Animated.Value(0));
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const inner = [styles.inner, immersive && styles.wide];
+
+  const top = insets.top + spacing.sm;
+  const covered = Platform.OS === 'ios' ? layout.iosTabBarHeight + insets.bottom : bottomInset;
+  const viewport = useMemo(() => ({ width: size.width, height: Math.max(0, size.height - top - covered), top }), [size, top, covered]);
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setSize((prev) => (prev.width === width && prev.height === height ? prev : { width, height }));
+    bottom.onLayout?.(e);
+  };
 
   return (
-    <View style={styles.root} onLayout={bottom.onLayout} collapsable={false}>
+    <View style={styles.root} onLayout={onLayout} collapsable={false}>
       <StarrySky />
       <Animated.ScrollView
         // iOS : le système réserve TOUJOURS la place de l'encoche et de la barre d'onglets
@@ -109,16 +139,16 @@ function ScrollingScreen({ children, showEmblems }: { children: ReactNode; showE
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
         contentContainerStyle={[styles.content, { paddingTop: topInset + spacing.sm, paddingBottom: bottomInset + spacing.xxl }]}
       >
-        <View style={styles.inner}>
-          {showEmblems ? <View style={styles.emblemSpace} /> : null}
-          {children}
+        <View style={inner}>
+          {showEmblems && !immersive ? <View style={styles.emblemSpace} /> : null}
+          <ViewportContext.Provider value={viewport}>{children}</ViewportContext.Provider>
         </View>
       </Animated.ScrollView>
       <StatusScrim />
       {showEmblems ? (
         // Les emblèmes restent fixes dans le ciel ; le texte passe dessous en s'effaçant d'eux.
         <View pointerEvents="none" style={[styles.emblemLayer, { top: insets.top + spacing.sm }]}>
-          <View style={styles.inner}>
+          <View style={inner}>
             <SkyEmblems height={emblems.tabHeight} scrollY={scrollY} />
           </View>
         </View>
@@ -165,6 +195,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, alignItems: 'center' },
   fitContent: { flexGrow: 1, alignItems: 'center' },
   inner: { width: '100%', maxWidth: layout.maxContentWidth, paddingHorizontal: layout.screenPadding },
+  wide: { maxWidth: layout.maxWideWidth },
   emblemSpace: { height: emblems.tabHeight + spacing.sm },
   scrim: { position: 'absolute', top: 0, left: 0, right: 0 },
   emblemLayer: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
