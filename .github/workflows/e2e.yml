@@ -90,7 +90,7 @@ jobs:
             for s in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $s 1; done
             adb shell am force-stop com.prodx0x.lovecontact.app
             sleep 3
-            adb logcat -c; (adb shell screenrecord --time-limit 14 --bit-rate 12000000 /sdcard/ouverture.mp4 &) ; sleep 2; adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity; sleep 15; adb pull /sdcard/ouverture.mp4 ouverture-android.mp4 || true
+            adb logcat -c; (adb shell screenrecord --time-limit 28 --bit-rate 12000000 /sdcard/ouverture.mp4 &) ; sleep 2; adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity; sleep 29; adb pull /sdcard/ouverture.mp4 ouverture-android.mp4 || true
             adb logcat -d | grep -iE "ReactNativeJS|ExoPlayer|Displayed.*lovecontact|ActivityTaskManager.*lovecontact|expo.modules.video|Choreographer" | cut -c1-220 | head -120 || true
             # Cas limites vus chez les testeurs : navigation à 3 boutons (Galaxy S10), puis texte agrandi.
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
@@ -105,7 +105,7 @@ jobs:
           mkdir -p /tmp/captures && find maestro-android . -maxdepth 5 \( -name '*.png' -o -name 'ouverture-*.mp4' \) -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
           cd /tmp/captures && git init -q -b captures/android && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures android ${{ github.sha }}" || exit 0
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/android
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/android${{ inputs.film && '-film' || '' }}
       - name: Captures et rapport
         if: always()
         uses: actions/upload-artifact@v4
