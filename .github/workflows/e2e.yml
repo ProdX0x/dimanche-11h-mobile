@@ -71,11 +71,12 @@ jobs:
           script: |
             # Sans les fenêtres « X ne répond pas » du système (lanceur Pixel lent sur machine gratuite), qui masquent l'app.
             adb shell settings put global hide_error_dialogs 1
+            adb logcat -G 16M
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             # Une fenêtre système déjà ouverte au démarrage resterait devant l'app : on la ferme.
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             # En cas d'échec, le journal des plantages dit si l'app est tombée et où.
-            maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android || { grep -A25 "<failure" maestro-android.xml | head -60; find "$HOME/.maestro/tests" -name maestro.log | xargs -r grep -hE "ERROR|WARN|FAILED|Exception" | tail -40; adb logcat -b crash -d | tail -150; adb logcat -d | grep -E "ANR in|am_crash|ReactNativeJS|SoLoader|UnsatisfiedLink|EXGL|expo.modules.gl" | tail -80; exit 1; }
+            maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android || { grep -A25 "<failure" maestro-android.xml | head -60; find "$HOME/.maestro/tests" -name maestro.log | xargs -r grep -hE "FAILED|launch" | tail -15; adb logcat -b crash -d | tail -150; adb logcat -b events -d | grep -E "am_(anr|crash|kill|proc_died|proc_start|low_memory)" | grep -E "lovecontact|nexuslauncher|am_anr" | tail -60; adb logcat -d | grep -E "ANR in|Reason:|lowmemorykiller|ActivityManager.*lovecontact|ActivityTaskManager.*lovecontact" | tail -60; adb logcat -d | grep -E "ANR in|am_crash|ReactNativeJS|SoLoader|UnsatisfiedLink|EXGL|expo.modules.gl" | tail -80; exit 1; }
             # Cas limites vus chez les testeurs : navigation à 3 boutons (Galaxy S10), puis texte agrandi.
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
             sleep 5
