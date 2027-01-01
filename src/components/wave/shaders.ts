@@ -1,5 +1,5 @@
 /**
- * Programmes graphiques du globe (GLSL) : la Terre, les villes et les rayons de contact.
+ * Programmes graphiques du globe (GLSL) : la Terre, les villes, les rayons de contact et le vaisseau.
  * Les teintes reprennent la palette du thème (bleu nuit, or), en valeurs de lumière 0 à 1.
  */
 const HEAD = 'precision highp float;';
@@ -13,6 +13,8 @@ uniform sampler2D zones, surface, lut;
 uniform mat3 view;          // colonnes : est, nord, vers nous
 uniform float isMap, zoom, line, lineOn, time, warm, px;
 uniform vec2 latRange;
+uniform vec3 hit;           // point éclairé par le vaisseau
+uniform float ray;          // force de sa lumière
 const float PI=3.14159265;
 const vec2 S=vec2(2048.,1024.);
 vec4 zone(vec2 uv){ float id=floor(texture2D(zones,uv).r*255.+.5); return texture2D(lut,vec2((id+.5)/256.,.5)); }
@@ -22,7 +24,7 @@ vec4 smoothZone(vec2 uv){
 }
 float hash(vec2 v){ return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453); }
 void main(){
-  vec2 uv; float z=1., lat, lon, r=0.;
+  vec2 uv; float z=1., lat, lon, r=0., ang=9.;
   if(isMap>.5){
     lon=p.x*PI; lat=mix(latRange.x,latRange.y,p.y*.5+.5);
   } else {
@@ -37,6 +39,7 @@ void main(){
     z=sqrt(1.-r*r);
     vec3 e=view*vec3(q,z);
     lon=atan(e.y,e.x); lat=asin(clamp(e.z,-1.,1.));
+    ang=acos(clamp(dot(e,hit),-1.,1.));
   }
   uv=vec2(lon/(2.*PI)+.5,.5-lat/PI);
   vec4 s=smoothZone(uv);
@@ -67,6 +70,12 @@ void main(){
   float m=mod(lon-line+PI,2.*PI)-PI, k=isMap>.5?1.:max(cos(lat),.02);
   float dist=abs(m)*k;
   col+=vec3(1.,.80,.46)*lineOn*(exp(-dist/(px*.9))*.95+exp(-dist*26.)*.20);
+  // lumière diffusée par le vaisseau : tache chaude, ondes qui s'ouvrent, méridien ravivé
+  if(ray>.01&&ang<1.7){
+    vec3 w=vec3(1.,.74,.34)*ray;
+    col+=w*(exp(-ang*ang*34.)*.34+exp(-dist/(px*1.6))*exp(-ang*2.6)*.7);
+    for(int i=0;i<4;i++){ float f=fract(time*.13+float(i)*.25),R=f*1.25; col+=w*exp(-pow((ang-R)/(.010+.014*f),2.))*(1.-f)*(1.-f)*smoothstep(0.,.08,f)*.62; }
+  }
   if(m>0.) col+=vec3(.55,.33,.10)*lineOn*exp(-m*2.6)*.30*(1.-land*.6);
 
   if(isMap<.5){
@@ -128,3 +137,23 @@ void main(){ vec3 n; vec3 q=place(beam.xy,1.+beam.w*.24*state,n);
 export const BEAM_FS = `${HEAD}
 uniform float crowd; varying vec3 v;
 void main(){ float a=exp(-v.x*v.x*5.)*pow(1.-v.y,1.6)*v.z*(.3+.4*crowd); gl_FragColor=vec4(vec3(1.,.86,.56)*a,0.); }`;
+
+/** Vaisseau : image prise dans ship.png (8 x 4 inclinaisons, couleurs déjà multipliées par l'opacité), puis son faisceau. */
+export const SHIP_VS = `${HEAD}
+attribute vec2 a; uniform vec2 res, at, spin; uniform float size; varying vec2 v;
+void main(){ v=a; vec2 q=a*size; gl_Position=vec4((at+vec2(q.x*spin.x-q.y*spin.y,q.x*spin.y+q.y*spin.x))/res*2.-1.,0.,1.); }`;
+export const SHIP_FS = `${HEAD}
+varying vec2 v; uniform sampler2D atlas; uniform float pose;
+vec4 cell(float i){ vec2 c=vec2(mod(i,8.),floor(i/8.)); return texture2D(atlas,(c+clamp(vec2(v.x,-v.y)*.5+.5,.01,.99))/vec2(8.,4.)); }
+void main(){ float i=floor(pose); gl_FragColor=mix(cell(i),cell(min(i+1.,31.)),pose-i); }`;
+export const RAY_FS = `${HEAD}
+varying vec2 v; uniform vec2 from, to; uniform float span, ray, time;   // en rayons du globe
+void main(){
+  vec2 p=v*span, d=to-from; float len=max(length(d),.001); d/=len;
+  float t=dot(p-from,d)/len, s=abs(dot(p-from,vec2(-d.y,d.x)));
+  float w=mix(.045,.17,clamp(t,0.,1.)), body=exp(-pow(s/w,2.)*1.6)*.62+exp(-pow(s/(w*.36),2.))*.55;
+  float pulse=.82+.30*sin(t*16.-time*4.2);
+  float a=body*pulse*smoothstep(-.03,.06,t)*pow(max(1.-t*.8,0.),.8)*(1.-smoothstep(.8,1.12,t));
+  a+=exp(-dot(p-from,p-from)*420.)*.55;
+  gl_FragColor=vec4(vec3(1.,.85,.54)*a*ray,0.);
+}`;

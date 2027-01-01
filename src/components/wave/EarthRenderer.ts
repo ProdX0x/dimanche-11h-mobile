@@ -2,7 +2,8 @@ import type { Asset } from 'expo-asset';
 import type { ExpoWebGLRenderingContext } from 'expo-gl';
 
 import type { City } from '@/domain/cities';
-import { BEAM_FS, BEAM_VS, CITY_FS, CITY_VS, EARTH_FS, QUAD_VS } from './shaders';
+import { BEAM_FS, BEAM_VS, CITY_FS, CITY_VS, EARTH_FS, QUAD_VS, RAY_FS, SHIP_FS, SHIP_VS } from './shaders';
+import type { ShipFrame } from './WaveShip';
 
 const RAD = Math.PI / 180;
 /** Latitudes montrées sur la petite carte (degrés). */
@@ -11,6 +12,12 @@ export const MAP_LATITUDES = { south: -57, north: 84 } as const;
 export const MAP_ASPECT = 1000 / 394;
 /** Le halo déborde du globe : rayon dessiné / rayon du globe. */
 const HALO = 1.42;
+/** ship.png : inclinaisons de 0 à 52 degrés ; chaque image fait 1,27 fois la largeur du vaisseau. */
+const SHIP_LAST_POSE = 31;
+const SHIP_MAX_PITCH = 52;
+const SHIP_IMAGE = 1.27;
+/** Demi-côté du carré où le faisceau est dessiné, en rayons du globe. */
+const RAY_SPAN = 1.6;
 /** Nombre de cases de la table zone → couleur (une par valeur de zones.png). */
 export const ZONE_SLOTS = 256;
 
@@ -44,6 +51,7 @@ export interface EarthFrame {
   cities: Float32Array;
   /** Force des ondes : plus douce quand beaucoup de villes sont en contact ensemble. */
   ripple: number;
+  ship: ShipFrame;
 }
 
 interface Program {
@@ -60,6 +68,8 @@ export class EarthRenderer {
   private readonly earth: Program;
   private readonly city: Program;
   private readonly beam: Program;
+  private readonly ship: Program;
+  private readonly ray: Program;
   private readonly quad: WebGLBuffer;
   private readonly cityPositions: WebGLBuffer;
   private readonly cityLevels: WebGLBuffer;
@@ -70,7 +80,7 @@ export class EarthRenderer {
 
   constructor(
     private readonly gl: ExpoWebGLRenderingContext,
-    textures: { zones: Asset; surface: Asset },
+    textures: { zones: Asset; surface: Asset; ship: Asset },
     cities: readonly City[],
   ) {
     const located = cities.map((c, i) => [(c.lon ?? 0) * RAD, (c.lat ?? 0) * RAD, (i * 0.618) % 1] as const);
@@ -78,11 +88,13 @@ export class EarthRenderer {
     this.earth = this.createProgram(
       QUAD_VS,
       EARTH_FS,
-      ['rect', 'res', 'zones', 'surface', 'lut', 'view', 'isMap', 'zoom', 'line', 'lineOn', 'time', 'warm', 'px', 'latRange'],
+      ['rect', 'res', 'zones', 'surface', 'lut', 'view', 'isMap', 'zoom', 'line', 'lineOn', 'time', 'warm', 'px', 'latRange', 'hit', 'ray'],
       ['a'],
     );
     this.city = this.createProgram(CITY_VS, CITY_FS, [...PLACE_UNIFORMS, 'time', 'scale', 'crowd'], ['city', 'state']);
     this.beam = this.createProgram(BEAM_VS, BEAM_FS, [...PLACE_UNIFORMS, 'crowd'], ['beam', 'state']);
+    this.ship = this.createProgram(SHIP_VS, SHIP_FS, ['res', 'at', 'spin', 'size', 'atlas', 'pose'], ['a']);
+    this.ray = this.createProgram(SHIP_VS, RAY_FS, ['res', 'at', 'spin', 'size', 'from', 'to', 'span', 'ray', 'time'], ['a']);
 
     this.quad = this.createBuffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
     this.cityPositions = this.createBuffer(new Float32Array(located.flat()));
@@ -106,6 +118,11 @@ export class EarthRenderer {
     this.createTexture(1, gl.LINEAR, gl.REPEAT);
     this.uploadImage(textures.surface);
     this.createTexture(2, gl.NEAREST, gl.CLAMP_TO_EDGE);
+    this.createTexture(3, gl.LINEAR, gl.CLAMP_TO_EDGE);
+    this.uploadImage(textures.ship);
+    // Versions réduites : un petit vaisseau reste net, sans scintiller.
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
@@ -171,6 +188,43 @@ export class EarthRenderer {
     for (const location of Object.values(program.attributes)) this.gl.disableVertexAttribArray(location);
   }
 
+  /** Un carré centré en (x, y), en pixels, tourné de `roll` : le vaisseau ou son faisceau. */
+  private drawSquare(target: Program, f: EarthFrame, x: number, y: number, half: number, roll: number): void {
+    const { gl } = this;
+    const u = target.uniforms;
+    this.bind(target, 'a', this.quad, 2);
+    gl.uniform2f(u.res!, f.width * f.density, f.height * f.density);
+    gl.uniform2f(u.at!, x, y);
+    gl.uniform2f(u.spin!, Math.cos(roll), Math.sin(roll));
+    gl.uniform1f(u.size!, half);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    this.release(target);
+  }
+
+  private drawShip(f: EarthFrame, cx: number, cy: number, radius: number): void {
+    const { gl } = this;
+    const s = f.ship;
+    gl.useProgram(this.ship.program);
+    gl.uniform1i(this.ship.uniforms.atlas!, 3);
+    gl.uniform1f(this.ship.uniforms.pose!, Math.max(0, Math.min(SHIP_LAST_POSE, (s.pitch / SHIP_MAX_PITCH) * SHIP_LAST_POSE)));
+    this.drawSquare(this.ship, f, cx + s.x * radius, cy + s.y * radius, (s.size * SHIP_IMAGE * radius) / 2, s.roll);
+  }
+
+  /** La lumière part du ventre du vaisseau et descend jusqu'au point éclairé. */
+  private drawRay(f: EarthFrame, cx: number, cy: number, radius: number): void {
+    const { gl } = this;
+    const s = f.ship;
+    const u = this.ray.uniforms;
+    const belly = s.size * 0.1 * Math.cos(s.pitch * RAD);
+    gl.useProgram(this.ray.program);
+    gl.uniform2f(u.from!, s.x + Math.sin(s.roll) * belly, s.y - Math.cos(s.roll) * belly);
+    gl.uniform2f(u.to!, s.targetX, s.targetY);
+    gl.uniform1f(u.span!, RAY_SPAN);
+    gl.uniform1f(u.ray!, s.light);
+    gl.uniform1f(u.time!, f.time);
+    this.drawSquare(this.ray, f, cx, cy, RAY_SPAN * radius, 0);
+  }
+
   draw(f: EarthFrame): void {
     const { gl } = this;
     const k = f.density;
@@ -194,6 +248,8 @@ export class EarthRenderer {
     gl.activeTexture(gl.TEXTURE2);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ZONE_SLOTS, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, f.zones as Uint8Array<ArrayBuffer>);
 
+    if (f.ship.behind) this.drawShip(f, cx, cy, radius);
+
     // La Terre, puis la petite carte (même programme).
     const e = this.earth.uniforms;
     gl.useProgram(this.earth.program);
@@ -209,6 +265,9 @@ export class EarthRenderer {
     gl.uniform1f(e.time!, f.time);
     gl.uniform1f(e.warm!, f.warmth);
     gl.uniform1f(e.zoom!, HALO);
+    const { longitude: hitLon, latitude: hitLat } = f.ship;
+    gl.uniform3f(e.hit!, Math.cos(hitLat) * Math.cos(hitLon), Math.cos(hitLat) * Math.sin(hitLon), Math.sin(hitLat));
+    gl.uniform1f(e.ray!, f.ship.light);
     gl.uniform1f(e.isMap!, 0);
     gl.uniform1f(e.px!, 1 / radius);
     gl.uniform4f(e.rect!, cx - radius * HALO, cy - radius * HALO, 2 * radius * HALO, 2 * radius * HALO);
@@ -257,6 +316,9 @@ export class EarthRenderer {
     gl.uniform1f(c.isMap!, 1);
     gl.drawArrays(gl.POINTS, 0, this.count);
     this.release(this.city);
+
+    if (f.ship.light > 0.01) this.drawRay(f, cx, cy, radius);
+    if (!f.ship.behind) this.drawShip(f, cx, cy, radius);
 
     gl.flush();
     gl.endFrameEXP();
