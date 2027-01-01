@@ -85,10 +85,10 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/splash-empty.png",
           "imageWidth": 140,
           "resizeMode": "contain",
-          "backgroundColor": "#060d2b"
+          "backgroundColor": "#000000"
         }
       ],
       "expo-image",
@@ -97,10 +97,11 @@
         "expo-build-properties",
         {
           "android": {
-            "extraProguardRules": "-keep class expo.modules.gl.** { *; }"
+            "extraProguardRules": "-keep class expo.modules.gl.** { *; }\n-keep class expo.modules.video.** { *; }"
           }
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

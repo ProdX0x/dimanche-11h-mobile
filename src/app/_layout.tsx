@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import '@/i18n';
 
@@ -7,9 +7,10 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Opening } from '@/components/opening/Opening';
 import { NotificationScheduler } from '@/services/NotificationScheduler';
 import { useAppStats } from '@/services/stats';
 import { SettingsProvider, useSettings } from '@/state/SettingsProvider';
@@ -29,22 +30,32 @@ function AppShell() {
   const loaded = ready && (fontsLoaded || !!fontError);
   useAppStats(ready);
 
-  useEffect(() => {
-    if (loaded) void SplashScreen.hideAsync();
-  }, [loaded]);
+  const [opening, setOpening] = useState(true);
+  const closeOpening = useCallback(() => setOpening(false), []);
 
-  if (!loaded) return null;
   return (
-    <ThemeProvider value={navigationTheme}>
+    <View style={styles.root}>
+      {loaded && (
+        // Sous l'ouverture, l'app se prépare : invisible aussi pour les lecteurs d'écran.
+        <View
+          style={styles.root}
+          accessibilityElementsHidden={opening}
+          importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
+        >
+          <ThemeProvider value={navigationTheme}>
+            <NotificationScheduler />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="meditation" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+              <Stack.Screen name="share" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="verification" />
+            </Stack>
+          </ThemeProvider>
+        </View>
+      )}
       <StatusBar style="light" />
-      <NotificationScheduler />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="meditation" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
-        <Stack.Screen name="share" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="verification" />
-      </Stack>
-    </ThemeProvider>
+      {opening && <Opening ready={loaded} onClosed={closeOpening} />}
+    </View>
   );
 }
 

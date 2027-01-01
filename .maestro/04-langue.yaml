@@ -7,6 +7,11 @@ name: Changement de langue
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 - tapOn:
     text: Settings
     index: 0

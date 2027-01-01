@@ -7,6 +7,11 @@ name: Contrôle des heures sur le téléphone
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 # Ouverture à froid par le lien : plus fiable qu'un lien reçu par l'app déjà ouverte (simulateur iOS lent).
 - stopApp
 - openLink: lovecontact://verification

@@ -6,6 +6,11 @@ name: Navigation par onglets
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 - tapOn: The wave
 - assertVisible: Right now
 # La méditation est accessible à tout moment depuis La vague, juste sous la carte.

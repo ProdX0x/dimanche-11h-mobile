@@ -81,6 +81,10 @@ jobs:
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             # En cas d'échec, le journal des plantages dit si l'app est tombée et où.
             maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android || { grep -A25 "<failure" maestro-android.xml | head -60; find "$HOME/.maestro/tests" -name maestro.log | xargs -r grep -hE "FAILED|launch" | tail -15; adb logcat -b crash -d | tail -150; adb logcat -b events -d | grep -E "am_(anr|crash|kill|proc_died|proc_start|low_memory)" | grep -E "lovecontact|nexuslauncher|am_anr" | tail -60; adb logcat -d | grep -E "ANR in|Reason:|lowmemorykiller|ActivityManager.*lovecontact|ActivityTaskManager.*lovecontact" | tail -60; adb logcat -d | grep -E "ANR in|am_crash|ReactNativeJS|SoLoader|UnsatisfiedLink|EXGL|expo.modules.gl" | tail -80; exit 1; }
+            # Film d'une ouverture à froid, pour juger la vidéo de démarrage et son raccord avec l'app.
+            adb shell am force-stop com.prodx0x.lovecontact.app
+            sleep 3
+            (adb shell screenrecord --time-limit 14 --bit-rate 12000000 /sdcard/ouverture.mp4 &) ; sleep 2; adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity; sleep 15; adb pull /sdcard/ouverture.mp4 ouverture-android.mp4 || true
             # Cas limites vus chez les testeurs : navigation à 3 boutons (Galaxy S10), puis texte agrandi.
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
             sleep 5
@@ -91,7 +95,7 @@ jobs:
       - name: Publier les captures (branche captures/android) pour la revue du design
         if: always()
         run: |
-          mkdir -p /tmp/captures && find maestro-android . -maxdepth 5 -name '*.png' -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
+          mkdir -p /tmp/captures && find maestro-android . -maxdepth 5 \( -name '*.png' -o -name 'ouverture-*.mp4' \) -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
           cd /tmp/captures && git init -q -b captures/android && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures android ${{ github.sha }}" || exit 0
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/android
@@ -151,6 +155,12 @@ jobs:
           run() { maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
           STATUS=0
           run || { grep -q "iOS driver not ready" maestro.log && run; } || STATUS=1
+          # Film d'une ouverture à froid, pour juger la vidéo de démarrage et son raccord avec l'app.
+          xcrun simctl terminate "$UDID" com.prodx0x.lovecontact || true
+          sleep 3
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force ouverture-ios.mp4 & REC=$!
+          sleep 4; xcrun simctl launch "$UDID" com.prodx0x.lovecontact || true
+          sleep 15; kill -INT $REC; wait $REC || true
           # Cas limite vu chez les testeurs : texte agrandi (captures pour la revue, sans bloquer la série).
           xcrun simctl ui "$UDID" content_size accessibility-medium || true
           maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX=texte-agrandi .maestro-affichage --test-output-dir maestro-ios/cas-limites || true
@@ -158,7 +168,7 @@ jobs:
       - name: Publier les captures (branche captures/ios) pour la revue du design
         if: always()
         run: |
-          mkdir -p /tmp/captures && find maestro-ios . -maxdepth 5 -name '*.png' -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
+          mkdir -p /tmp/captures && find maestro-ios . -maxdepth 5 \( -name '*.png' -o -name 'ouverture-*.mp4' \) -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
           cd /tmp/captures && git init -q -b captures/ios && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures ios ${{ github.sha }}" || exit 0
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/ios

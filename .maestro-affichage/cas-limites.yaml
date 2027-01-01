@@ -8,6 +8,11 @@ name: Affichage, cas limites
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 30000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 # L'accueil se recalcule juste après l'ouverture : on attend avant la capture.
 - waitForAnimationToEnd:
     timeout: 5000

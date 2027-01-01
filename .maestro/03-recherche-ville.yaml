@@ -6,6 +6,11 @@ name: Recherche de ville
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 - tapOn: World
 - tapOn:
     id: world-search

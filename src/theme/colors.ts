@@ -8,6 +8,8 @@ export const colors = {
   backgroundRaised: '#0b1a4a',
   backgroundGlow: '#12235e',
   backgroundDeep: '#02040f',
+  /** Ouverture : noir pur de la vidéo et de l'écran système (splash de app.json). */
+  opening: '#000000',
   tabBar: '#050a22',
   field: 'rgba(8,16,48,0.8)',
   segment: 'rgba(8,16,48,0.7)',
