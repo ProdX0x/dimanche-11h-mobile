@@ -91,7 +91,7 @@ jobs:
             adb shell am force-stop com.prodx0x.lovecontact.app
             sleep 3
             adb logcat -c; (adb shell screenrecord --time-limit 14 --bit-rate 12000000 /sdcard/ouverture.mp4 &) ; sleep 2; adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity; sleep 15; adb pull /sdcard/ouverture.mp4 ouverture-android.mp4 || true
-            adb logcat -d | grep -iE "ReactNativeJS|ExoPlayer|MediaCodec|CCodec|Displayed.*lovecontact|ActivityTaskManager.*lovecontact|expo.modules.video|Choreographer" | cut -c1-220 | head -120 || true
+            adb logcat -d | grep -iE "ReactNativeJS|ExoPlayer|Displayed.*lovecontact|ActivityTaskManager.*lovecontact|expo.modules.video|Choreographer" | cut -c1-220 | head -120 || true
             # Cas limites vus chez les testeurs : navigation à 3 boutons (Galaxy S10), puis texte agrandi.
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
             sleep 5

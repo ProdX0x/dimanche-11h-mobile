@@ -59,7 +59,7 @@ npm test             # tests (heures, rappels, traductions)
 
 ## Ouverture animée
 
-`src/components/opening/` : le symbole se dessine en or (`expo-video`) au-dessus de l'app qui se charge. L'écran système (splash) est noir et vide, pour que le raccord soit invisible. `openingPace.ts` cale la vitesse sur le chargement : normale, ralentie si l'app tarde, accélérée pour finir. Si la vidéo ne démarre pas, l'app s'ouvre sans elle. Toucher l'écran passe l'ouverture.
+`src/components/opening/` : le symbole se dessine en or (`expo-video`) pendant que l'app se charge ; l'app n'est construite qu'une fois le symbole entier, pour ne pas faire saccader le tracé. L'écran système (splash) est noir et vide, pour que le raccord soit invisible. `openingPace.ts` cale la vitesse sur le chargement : normale, ralentie si l'app tarde, accélérée pour finir. Si la vidéo ne démarre pas, l'app s'ouvre sans elle. Toucher l'écran passe l'ouverture.
 
 Changer la vidéo : `scripts/prepare-opening-video.sh original.mov` (recadrage, accélération, compression), puis adapter `OPENING_SECONDS` si la durée change.
 

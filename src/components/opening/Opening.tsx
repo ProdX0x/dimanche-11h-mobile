@@ -16,7 +16,7 @@ const FADE_MS = 450;
 const STILL_MS = 1000;
 /** Si la vidéo ne démarre pas (décodeur absent, téléphone saturé), le symbole terminé prend sa place. */
 const START_LIMIT_MS = 2000;
-/** Dans tous les cas, l'app prête n'attend jamais plus longtemps. */
+/** Dans tous les cas, une app chargée n'attend jamais plus longtemps. */
 const READY_LIMIT_MS = 5000;
 
 function setUpPlayer(player: VideoPlayer) {
@@ -32,19 +32,24 @@ function setRate(player: VideoPlayer, rate: number) {
 }
 
 interface OpeningProps {
-  /** L'app est affichée sous l'ouverture : elle peut apparaître dès la fin du tracé. */
-  ready: boolean;
-  /** Le tracé a commencé (ou ne viendra pas) : c'est le moment de construire l'app dessous, sans retarder la vidéo. */
-  onStarted: () => void;
+  /** Réglages et polices sont chargés : le tracé peut finir à son rythme. */
+  loaded: boolean;
+  /** L'app est affichée sous l'ouverture : le fondu peut commencer. */
+  appShown: boolean;
+  /**
+   * Le symbole est entier et immobile : c'est le moment de construire l'app dessous.
+   * Ce travail occupe le téléphone ; fait pendant le tracé, il le ferait saccader.
+   */
+  onDrawn: () => void;
   /** L'ouverture a entièrement disparu. */
   onClosed: () => void;
 }
 
 /**
- * Ouverture animée : le symbole se dessine en or sur noir, au-dessus de l'app qui se prépare dessous.
+ * Ouverture animée : le symbole se dessine en or sur noir, pendant que l'app se charge, puis se fond dans l'accueil.
  * L'écran système (noir, lui aussi) laisse la place à la vidéo sans couture.
  */
-export function Opening({ ready, onStarted, onClosed }: OpeningProps) {
+export function Opening({ loaded, appShown, onDrawn, onClosed }: OpeningProps) {
   const { width, height } = useWindowDimensions();
   const side = Math.min(width, height);
 
@@ -95,7 +100,7 @@ export function Opening({ ready, onStarted, onClosed }: OpeningProps) {
       setMode((current) => (current === 'waiting' ? 'video' : current));
     }
     const elapsed = (Date.now() - startedAt.current) / 1000;
-    const next = openingRate({ position: currentTime, elapsed, ready, waited });
+    const next = openingRate({ position: currentTime, elapsed, ready: loaded, waited });
     // Ne toucher au lecteur que si la vitesse change : chaque réglage inutile risquerait une saccade.
     if (next !== rate.current) {
       rate.current = next;
@@ -104,23 +109,27 @@ export function Opening({ ready, onStarted, onClosed }: OpeningProps) {
   });
 
   useEffect(() => {
-    if (mode === 'waiting') return;
-    onStarted();
-    if (mode === 'video') return;
+    if (mode !== 'still') return;
     const timer = setTimeout(finish, STILL_MS);
     return () => clearTimeout(timer);
-  }, [mode, onStarted, finish]);
+  }, [mode, finish]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!loaded) return;
     const timer = setTimeout(() => {
       finish();
       setLastFrameReady(true);
     }, READY_LIMIT_MS);
     return () => clearTimeout(timer);
-  }, [ready, finish]);
+  }, [loaded, finish]);
 
-  const closing = ready && finished && lastFrameReady;
+  // La vidéo reste en place tant que sa dernière image n'est pas prête à la remplacer.
+  const showLastFrame = lastFrameReady && (finished || mode === 'still');
+  useEffect(() => {
+    if (showLastFrame) onDrawn();
+  }, [showLastFrame, onDrawn]);
+
+  const closing = appShown && finished && showLastFrame;
   useEffect(() => {
     if (!closing) return;
     const fade = Animated.timing(opacity, {
@@ -134,8 +143,6 @@ export function Opening({ ready, onStarted, onClosed }: OpeningProps) {
     return () => fade.stop();
   }, [closing, opacity, onClosed]);
 
-  // La vidéo reste en place tant que sa dernière image n'est pas prête à la remplacer.
-  const showLastFrame = lastFrameReady && (finished || mode === 'still');
   const square = { width: side, height: side };
   return (
     <Animated.View testID="opening" style={[StyleSheet.absoluteFill, styles.root, { opacity }]} onLayout={onLayout}>
@@ -147,6 +154,8 @@ export function Opening({ ready, onStarted, onClosed }: OpeningProps) {
             style={square}
             contentFit="contain"
             nativeControls={false}
+            // Dessinée avec le reste de l'écran : aucun trou noir si Android recalcule la fenêtre.
+            surfaceType="textureView"
             allowsVideoFrameAnalysis={false}
             pointerEvents="none"
           />
