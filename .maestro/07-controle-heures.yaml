@@ -24,8 +24,12 @@ name: Contrôle des heures sur le téléphone
     commands:
       - extendedWaitUntil:
           visible: Open
-          timeout: 90000
-      - tapOn: Open
+          timeout: 60000
+          # iOS ne repose pas la question une fois l'accord donné ; le résultat, lui, est vérifié plus bas.
+          optional: true
+      - tapOn:
+          text: Open
+          optional: true
 - extendedWaitUntil:
     visible:
       id: timecheck-result

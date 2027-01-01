@@ -23,6 +23,8 @@ name: Villes suivies dans Chez moi
 - scrollUntilVisible:
     element: Swipe left to remove a city.
     direction: DOWN
+    # Machine de test iPhone lente : le texte était à l'écran, mais lu après les 20 s par défaut.
+    timeout: 60000
 - takeScreenshot: 06-chez-moi-villes
 - swipe:
     from:

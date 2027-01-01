@@ -167,7 +167,6 @@ jobs:
             sleep 20
             ls -la ~/Library/Logs/DiagnosticReports/ || true
             for f in $(ls -t ~/Library/Logs/DiagnosticReports/LoveContact* 2>/dev/null | head -2); do echo "== $f"; head -c 9000 "$f"; done
-            find maestro-ios "$HOME/.maestro/tests" -name maestro.log 2>/dev/null | xargs grep -hE "FAILED|Tap on|Open |Stop " | tail -30 || true
             for i in 1 2; do
               maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro/07-controle-heures.yaml --test-output-dir "maestro-ios/lien-$i" && echo "LIEN $i OK" || echo "LIEN $i ECHEC"
             done
