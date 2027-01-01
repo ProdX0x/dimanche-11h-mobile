@@ -2,6 +2,8 @@ export { AppText } from './AppText';
 export type { AppTextProps } from './AppText';
 export { Button } from './Button';
 export { Card } from './Card';
+export { Columns } from './Columns';
+export { FixedSize, ScreenSizeProvider, useScreenSize } from './ScreenSizeProvider';
 export { GlassSurface } from './GlassSurface';
 export { Chip } from './Chip';
 export { GoldRule } from './GoldRule';

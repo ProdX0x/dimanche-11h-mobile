@@ -5,7 +5,7 @@ import { isLive, minutesLeft, zonedParts } from '@/domain/time';
 import { useFormat } from '@/i18n/useFormat';
 import { spacing } from '@/theme';
 import { CityChip } from './CityChip';
-import { AppText, Card, GoldText } from './ui';
+import { AppText, Card, GoldText, useScreenSize } from './ui';
 
 export interface WaveRowProps {
   wave: ContactWave;
@@ -18,9 +18,12 @@ export interface WaveRowProps {
   liveLabel?: string;
 }
 
+const TIME_COLUMN = 96;
+
 /** Une ligne « heure chez moi » + les villes en contact à ce moment-là. */
 export function WaveRow({ wave, now, homeTimeZone, layout, liveLabel }: WaveRowProps) {
   const f = useFormat();
+  const { scale } = useScreenSize();
   const live = isLive(wave.start, now);
   const relative = f.relative(wave.start, homeTimeZone);
   const weekday = f.weekday(wave.start, homeTimeZone);
@@ -28,7 +31,7 @@ export function WaveRow({ wave, now, homeTimeZone, layout, liveLabel }: WaveRowP
 
   return (
     <Card variant={live ? 'live' : 'default'} style={styles.row}>
-      <View style={styles.timeCol}>
+      <View style={[styles.timeCol, { width: TIME_COLUMN * scale }]}>
         {/* Une heure ne se coupe jamais en deux (« 11h » / « 00 ») : elle rapetisse si la colonne
             est trop étroite (texte agrandi dans les réglages du téléphone, format « 12:00 »). */}
         <GoldText variant="time" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
@@ -63,8 +66,8 @@ export function WaveRow({ wave, now, homeTimeZone, layout, liveLabel }: WaveRowP
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.md + spacing.xxs, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
-  timeCol: { width: 96, gap: spacing.xxs },
+  row: { flexGrow: 1, flexDirection: 'row', gap: spacing.md + spacing.xxs, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  timeCol: { gap: spacing.xxs },
   citiesCol: { flex: 1, gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + spacing.xxs },
 });

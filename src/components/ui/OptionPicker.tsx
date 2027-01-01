@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
 import { normalize } from '@/domain/cities';
-import { colors, radius, spacing, touch, typography } from '@/theme';
+import { colors, layout, radius, spacing, touch, typography } from '@/theme';
 import { AppText } from './AppText';
 
 const IOS = Platform.OS === 'ios';
@@ -165,6 +165,9 @@ const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.overlay },
   sheet: {
     maxHeight: '80%',
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
     backgroundColor: colors.backgroundRaised,
     borderTopLeftRadius: radius.card,
     borderTopRightRadius: radius.card,

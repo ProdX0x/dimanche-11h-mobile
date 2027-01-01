@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+---
+- tapOn: Japan
+- assertVisible: Share my time
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${PREFIX}-${SENS}-1-accueil
+- tapOn: The wave
+- extendedWaitUntil:
+    visible:
+      id: wave-ready
+    timeout: 90000
+- assertVisible:
+    id: wave-meditation
+- takeScreenshot: ${PREFIX}-${SENS}-2-la-vague
+- scroll
+- takeScreenshot: ${PREFIX}-${SENS}-3-la-vague-listes
+- tapOn: My time
+- assertVisible: My local contact
+- takeScreenshot: ${PREFIX}-${SENS}-4-chez-moi
+- tapOn: World
+- assertVisible:
+    id: world-search
+- takeScreenshot: ${PREFIX}-${SENS}-5-le-monde
+- tapOn: Settings
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: ${PREFIX}-${SENS}-6-reglages

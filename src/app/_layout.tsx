@@ -11,6 +11,8 @@ import { useCallback, useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Opening } from '@/components/opening/Opening';
+import { ScreenSizeProvider } from '@/components/ui';
+import { useTabletRotation } from '@/hooks/useTabletRotation';
 import { NotificationScheduler } from '@/services/NotificationScheduler';
 import { useAppStats } from '@/services/stats';
 import { SettingsProvider, useSettings } from '@/state/SettingsProvider';
@@ -29,6 +31,7 @@ function AppShell() {
   const [fontsLoaded, fontError] = useFonts({ Jost_300Light, Jost_400Regular, Jost_500Medium, Jost_600SemiBold });
   const loaded = ready && (fontsLoaded || !!fontError);
   useAppStats(ready);
+  useTabletRotation();
 
   const [opening, setOpening] = useState(true);
   const [drawn, setDrawn] = useState(false);
@@ -69,7 +72,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <SettingsProvider>
-          <AppShell />
+          <ScreenSizeProvider>
+            <AppShell />
+          </ScreenSizeProvider>
         </SettingsProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

@@ -45,13 +45,16 @@ interface OpeningProps {
   onClosed: () => void;
 }
 
+/** Au-delà, sur tablette et ordinateur, la vidéo perdrait sa netteté. */
+const MAX_SIDE = 760;
+
 /**
  * Ouverture animée : le symbole se dessine en or sur noir, pendant que l'app se charge, puis se fond dans l'accueil.
  * L'écran système (noir, lui aussi) laisse la place à la vidéo sans couture.
  */
 export function Opening({ loaded, appShown, onDrawn, onClosed }: OpeningProps) {
   const { width, height } = useWindowDimensions();
-  const side = Math.min(width, height);
+  const side = Math.min(width, height, MAX_SIDE);
 
   const player = useVideoPlayer(VIDEO, setUpPlayer);
   const [opacity] = useState(() => new Animated.Value(1));

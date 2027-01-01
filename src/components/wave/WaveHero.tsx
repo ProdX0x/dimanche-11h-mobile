@@ -4,7 +4,7 @@ import { AccessibilityInfo, AppState, type LayoutChangeEvent, type LayoutRectang
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Svg, { Path } from 'react-native-svg';
 
-import { AppText, GoldText, useScreenViewport } from '@/components/ui';
+import { AppText, GoldText, useScreenSize, useScreenViewport } from '@/components/ui';
 import { WorldMap } from '@/components/WorldMap';
 import zoneList from '@/data/waveZones.json';
 import { VISIBLE_CITIES, cityName, countryName } from '@/domain/cities';
@@ -66,6 +66,7 @@ function useAppActive(): boolean {
 export function WaveHero({ now, home, children }: WaveHeroProps) {
   const f = useFormat();
   const viewport = useScreenViewport();
+  const { scale } = useScreenSize();
   const focused = useIsFocused();
   const appActive = useAppActive();
 
@@ -173,7 +174,7 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
   };
 
   const heading = (
-    <View style={styles.heading}>
+    <View style={[styles.heading, { height: emblems.tabHeight * scale, marginHorizontal: 72 * scale }]}>
       <AppText
         variant="title"
         align="center"
@@ -317,7 +318,7 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
 const styles = StyleSheet.create({
   hero: { width: '100%' },
   // Le titre se place entre Raël et le symbole, sur la même ligne.
-  heading: { height: emblems.tabHeight, justifyContent: 'center', marginHorizontal: 72 },
+  heading: { justifyContent: 'center' },
   fill: { flex: 1 },
   body: { flexGrow: 1 },
   bodyWide: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.xl },

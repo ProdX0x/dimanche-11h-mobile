@@ -21,12 +21,16 @@ on:
         description: Seulement l'ouverture par lien sur iPhone, trois fois sur un simulateur neuf
         type: boolean
         default: false
+      tablette:
+        description: Seulement les écrans sur tablette Android (et iPad si « ios » est coché)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: e2e-${{ github.ref }}-${{ inputs.ios }}-${{ inputs.film }}-${{ inputs.lien }}
+  group: e2e-${{ github.ref }}-${{ inputs.ios }}-${{ inputs.film }}-${{ inputs.lien }}-${{ inputs.tablette }}
   cancel-in-progress: false
 
 env:
@@ -69,7 +73,26 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Écrans sur tablette
+        if: inputs.tablette
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_tablet
+          disable-animations: true
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            sleep 45
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb shell wm size; adb shell wm density
+            adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity
+            sleep 15
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+            maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=tablette .maestro-tablette/ecrans.yaml --test-output-dir maestro-android
       - name: Tests sur émulateur
+        if: ${{ !inputs.tablette }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -110,7 +133,7 @@ jobs:
           mkdir -p /tmp/captures && find maestro-android . -maxdepth 5 \( -name '*.png' -o -name 'ouverture-*.mp4' \) -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
           cd /tmp/captures && git init -q -b captures/android && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures android ${{ github.sha }}" || exit 0
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/android${{ inputs.film && '-film' || '' }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/android${{ inputs.film && '-film' || inputs.tablette && '-tablette' || '' }}
       - name: Captures et rapport
         if: always()
         uses: actions/upload-artifact@v4
@@ -175,8 +198,26 @@ jobs:
             ls ~/Library/Logs/DiagnosticReports/ || true
           done
           exit $STATUS
+      - name: Écrans sur iPad
+        if: inputs.tablette
+        timeout-minutes: 60
+        run: |
+          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+          xcrun simctl list devices available | grep iPad
+          STATUS=0
+          # Le plus grand et le plus petit : ce qui tient sur les deux tient sur les autres.
+          for m in "iPad Pro 13-inch" "iPad mini"; do
+            UDID=$(xcrun simctl list devices available | grep -m1 "$m" | grep -oE "[0-9A-F-]{36}")
+            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+            sleep 60
+            xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
+            NOM=$(echo "$m" | tr 'A-Z ' 'a-z-')
+            maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX="$NOM" .maestro-tablette/ecrans.yaml --test-output-dir "maestro-ios/$NOM" || STATUS=1
+            xcrun simctl shutdown "$UDID" || true
+          done
+          exit $STATUS
       - name: Tests sur simulateur
-        if: ${{ !inputs.lien }}
+        if: ${{ !inputs.lien && !inputs.tablette }}
         # Un simulateur figé ne doit pas bloquer la série indéfiniment (machines gratuites : ~3x plus lentes).
         timeout-minutes: 75
         run: |
@@ -220,7 +261,7 @@ jobs:
           mkdir -p /tmp/captures && find maestro-ios . -maxdepth 5 \( -name '*.png' -o -name 'ouverture-*.mp4' \) -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
           cd /tmp/captures && git init -q -b captures/ios && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures ios ${{ github.sha }}" || exit 0
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/ios
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/ios${{ inputs.tablette && '-tablette' || '' }}
       - name: Captures et rapport
         if: always()
         uses: actions/upload-artifact@v4

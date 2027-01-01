@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { WaveRow } from '@/components/WaveRow';
-import { AppText, Button, Screen } from '@/components/ui';
+import { AppText, Button, Columns, Screen, useScreenSize } from '@/components/ui';
 import { WaveHero } from '@/components/wave/WaveHero';
 import { VISIBLE_CITIES } from '@/domain/cities';
 import { contactWaves, liveWaves, upcomingWaves } from '@/domain/contacts';
@@ -20,6 +20,7 @@ export default function LiveScreen() {
   const now = useNow();
   const f = useFormat();
   const home = useHome();
+  const { columns } = useScreenSize();
 
   // Les listes changent à la minute : on évite de tout recalculer chaque seconde.
   const minute = Math.floor(now / 60_000);
@@ -52,9 +53,11 @@ export default function LiveScreen() {
           <AppText variant="heading" color="goldLight" accessibilityRole="header">
             {f.t('live.inContactNow')}
           </AppText>
-          {live.map((w) => (
-            <WaveRow key={w.start} wave={w} now={now} homeTimeZone={home.timeZone} layout="direct" />
-          ))}
+          <Columns>
+            {live.map((w) => (
+              <WaveRow key={w.start} wave={w} now={now} homeTimeZone={home.timeZone} layout="direct" />
+            ))}
+          </Columns>
         </View>
       ) : null}
 
@@ -62,9 +65,11 @@ export default function LiveScreen() {
         <AppText variant="heading" color="goldLight" accessibilityRole="header">
           {f.t('live.upcoming')}
         </AppText>
-        {upcoming.slice(0, MAX_UPCOMING).map((w) => (
-          <WaveRow key={w.start} wave={w} now={now} homeTimeZone={home.timeZone} layout="direct" />
-        ))}
+        <Columns>
+          {upcoming.slice(0, columns === 2 ? MAX_UPCOMING + 1 : MAX_UPCOMING).map((w) => (
+            <WaveRow key={w.start} wave={w} now={now} homeTimeZone={home.timeZone} layout="direct" />
+          ))}
+        </Columns>
       </View>
     </Screen>
   );

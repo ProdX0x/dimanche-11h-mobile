@@ -1,0 +1,31 @@
+# Tous les écrans sur tablette, en portrait puis en paysage. Les captures servent à la revue de la mise en page.
+appId: ${APP_ID}
+name: Tablette, portrait et paysage
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 60000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 60000
+- runFlow:
+    file: sous-flux/tour.yaml
+    env:
+      SENS: portrait
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: sous-flux/tour.yaml
+    env:
+      SENS: paysage
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+# Après deux rotations, l'écran revient à sa mise en page de départ.
+- assertVisible: Japan
+- takeScreenshot: ${PREFIX}-retour-portrait
