@@ -31,14 +31,19 @@ function AppShell() {
   useAppStats(ready);
 
   const [opening, setOpening] = useState(true);
+  const [drawing, setDrawing] = useState(false);
+  const [appShown, setAppShown] = useState(false);
+  const startApp = useCallback(() => setDrawing(true), []);
+  const showApp = useCallback(() => setAppShown(true), []);
   const closeOpening = useCallback(() => setOpening(false), []);
 
   return (
     <View style={styles.root}>
-      {loaded && (
+      {loaded && drawing && (
         // Sous l'ouverture, l'app se prépare : invisible aussi pour les lecteurs d'écran.
         <View
           style={styles.root}
+          onLayout={showApp}
           accessibilityElementsHidden={opening}
           importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
         >
@@ -54,7 +59,7 @@ function AppShell() {
         </View>
       )}
       <StatusBar style="light" />
-      {opening && <Opening ready={loaded} onClosed={closeOpening} />}
+      {opening && <Opening ready={appShown} onStarted={startApp} onClosed={closeOpening} />}
     </View>
   );
 }

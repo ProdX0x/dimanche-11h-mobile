@@ -12,10 +12,10 @@ const VIDEO = require('../../../assets/video/opening.mp4');
 const LAST_FRAME = require('../../../assets/video/opening-end.webp');
 
 const FADE_MS = 450;
-/** Animations réduites : temps d'affichage du symbole terminé. */
+/** Sans vidéo (animations réduites, lecteur en panne) : temps d'affichage du symbole terminé. */
 const STILL_MS = 1000;
-/** Si la vidéo ne démarre pas (décodeur absent, téléphone saturé), l'app s'ouvre sans elle. */
-const START_LIMIT_MS = 2500;
+/** Si la vidéo ne démarre pas (décodeur absent, téléphone saturé), le symbole terminé prend sa place. */
+const START_LIMIT_MS = 2000;
 /** Dans tous les cas, l'app prête n'attend jamais plus longtemps. */
 const READY_LIMIT_MS = 5000;
 
@@ -25,7 +25,6 @@ function setUpPlayer(player: VideoPlayer) {
   // Sans son : ne jamais couper la musique ou la radio de la personne.
   player.audioMixingMode = 'mixWithOthers';
   player.timeUpdateEventInterval = 0.1;
-  player.play();
 }
 
 function setRate(player: VideoPlayer, rate: number) {
@@ -33,8 +32,10 @@ function setRate(player: VideoPlayer, rate: number) {
 }
 
 interface OpeningProps {
-  /** L'app est chargée : elle peut apparaître dès la fin du tracé. */
+  /** L'app est affichée sous l'ouverture : elle peut apparaître dès la fin du tracé. */
   ready: boolean;
+  /** Le tracé a commencé (ou ne viendra pas) : c'est le moment de construire l'app dessous, sans retarder la vidéo. */
+  onStarted: () => void;
   /** L'ouverture a entièrement disparu. */
   onClosed: () => void;
 }
@@ -43,33 +44,58 @@ interface OpeningProps {
  * Ouverture animée : le symbole se dessine en or sur noir, au-dessus de l'app qui se prépare dessous.
  * L'écran système (noir, lui aussi) laisse la place à la vidéo sans couture.
  */
-export function Opening({ ready, onClosed }: OpeningProps) {
+export function Opening({ ready, onStarted, onClosed }: OpeningProps) {
   const { width, height } = useWindowDimensions();
   const side = Math.min(width, height);
 
   const player = useVideoPlayer(VIDEO, setUpPlayer);
   const [opacity] = useState(() => new Animated.Value(1));
-  const [started, setStarted] = useState(false);
-  const [startFailed, setStartFailed] = useState(false);
+  const [waited, setWaited] = useState(0);
+  const [shown, setShown] = useState(false);
+  const [mode, setMode] = useState<'waiting' | 'video' | 'still'>('waiting');
   const [finished, setFinished] = useState(false);
-  const [waited] = useState(secondsSinceLaunch);
-  const [still, setStill] = useState(false);
+  const [lastFrameReady, setLastFrameReady] = useState(false);
   const startedAt = useRef(0);
   const rate = useRef(1);
 
   const finish = useCallback(() => setFinished(true), []);
+  const showStill = useCallback(() => setMode((current) => (current === 'waiting' ? 'still' : current)), []);
+
+  // L'écran système s'efface d'abord, la vidéo part ensuite : sinon son début se jouerait caché.
+  const onLayout = useCallback(() => {
+    void SplashScreen.hideAsync().finally(() => {
+      setWaited(secondsSinceLaunch());
+      setShown(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!shown) return;
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
+      if (!mounted) return;
+      if (reduce) showStill();
+      else player.play();
+    });
+    const timer = setTimeout(showStill, START_LIMIT_MS);
+    return () => {
+      mounted = false;
+      clearTimeout(timer);
+    };
+  }, [shown, player, showStill]);
 
   useEventListener(player, 'playToEnd', finish);
   useEventListener(player, 'statusChange', ({ status }) => {
-    if (status === 'error') finish();
+    if (status === 'error') showStill();
   });
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
     if (currentTime <= 0) return;
     if (!startedAt.current) {
       startedAt.current = Date.now() - currentTime * 1000;
-      setStarted(true);
+      setMode((current) => (current === 'waiting' ? 'video' : current));
     }
-    const next = openingRate({ position: currentTime, elapsed: (Date.now() - startedAt.current) / 1000, ready, waited });
+    const elapsed = (Date.now() - startedAt.current) / 1000;
+    const next = openingRate({ position: currentTime, elapsed, ready, waited });
     // Ne toucher au lecteur que si la vitesse change : chaque réglage inutile risquerait une saccade.
     if (next !== rate.current) {
       rate.current = next;
@@ -77,31 +103,24 @@ export function Opening({ ready, onClosed }: OpeningProps) {
     }
   });
 
-  // Animations réduites (réglage du téléphone) : le symbole terminé, sans tracé animé.
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    void AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (!reduce) return;
-      setStill(true);
-      timer = setTimeout(finish, STILL_MS);
-    });
+    if (mode === 'waiting') return;
+    onStarted();
+    if (mode === 'video') return;
+    const timer = setTimeout(finish, STILL_MS);
     return () => clearTimeout(timer);
-  }, [finish]);
-
-  useEffect(() => {
-    if (started) return;
-    const timer = setTimeout(() => setStartFailed(true), START_LIMIT_MS);
-    return () => clearTimeout(timer);
-  }, [started]);
+  }, [mode, onStarted, finish]);
 
   useEffect(() => {
     if (!ready) return;
-    const timer = setTimeout(finish, READY_LIMIT_MS);
+    const timer = setTimeout(() => {
+      finish();
+      setLastFrameReady(true);
+    }, READY_LIMIT_MS);
     return () => clearTimeout(timer);
   }, [ready, finish]);
 
-  const ended = finished || (startFailed && !started);
-  const closing = ready && ended;
+  const closing = ready && finished && lastFrameReady;
   useEffect(() => {
     if (!closing) return;
     const fade = Animated.timing(opacity, {
@@ -115,16 +134,14 @@ export function Opening({ ready, onClosed }: OpeningProps) {
     return () => fade.stop();
   }, [closing, opacity, onClosed]);
 
+  // La vidéo reste en place tant que sa dernière image n'est pas prête à la remplacer.
+  const showLastFrame = lastFrameReady && (finished || mode === 'still');
   const square = { width: side, height: side };
   return (
-    <Animated.View
-      testID="opening"
-      style={[StyleSheet.absoluteFill, styles.root, { opacity }]}
-      onLayout={() => void SplashScreen.hideAsync()}
-    >
+    <Animated.View testID="opening" style={[StyleSheet.absoluteFill, styles.root, { opacity }]} onLayout={onLayout}>
       {/* Toucher l'écran passe l'ouverture. */}
       <Pressable style={styles.center} onPress={finish} accessible={false}>
-        {ended || still ? null : (
+        {showLastFrame ? null : (
           <VideoView
             player={player}
             style={square}
@@ -135,7 +152,14 @@ export function Opening({ ready, onClosed }: OpeningProps) {
           />
         )}
         {/* Dernière image, identique à la fin de la vidéo : c'est elle qui se fond dans l'app. */}
-        <Image source={LAST_FRAME} style={[square, styles.lastFrame, { opacity: ended || still ? 1 : 0 }]} contentFit="contain" />
+        <Image
+          source={LAST_FRAME}
+          style={[square, styles.lastFrame, { opacity: showLastFrame ? 1 : 0 }]}
+          contentFit="contain"
+          priority="high"
+          onLoad={() => setLastFrameReady(true)}
+          onError={() => setLastFrameReady(true)}
+        />
       </Pressable>
     </Animated.View>
   );

@@ -13,12 +13,16 @@ on:
         description: Lancer aussi les tests iPhone
         type: boolean
         default: true
+      film:
+        description: Seulement filmer l'ouverture Android (sans les tests)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: e2e-${{ github.ref }}-${{ inputs.ios }}
+  group: e2e-${{ github.ref }}-${{ inputs.ios }}-${{ inputs.film }}
   cancel-in-progress: false
 
 env:
@@ -80,20 +84,21 @@ jobs:
             # Une fenêtre système déjà ouverte au démarrage resterait devant l'app : on la ferme.
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             # En cas d'échec, le journal des plantages dit si l'app est tombée et où.
-            maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android || { grep -A25 "<failure" maestro-android.xml | head -60; find "$HOME/.maestro/tests" -name maestro.log | xargs -r grep -hE "FAILED|launch" | tail -15; adb logcat -b crash -d | tail -150; adb logcat -b events -d | grep -E "am_(anr|crash|kill|proc_died|proc_start|low_memory)" | grep -E "lovecontact|nexuslauncher|am_anr" | tail -60; adb logcat -d | grep -E "ANR in|Reason:|lowmemorykiller|ActivityManager.*lovecontact|ActivityTaskManager.*lovecontact" | tail -60; adb logcat -d | grep -E "ANR in|am_crash|ReactNativeJS|SoLoader|UnsatisfiedLink|EXGL|expo.modules.gl" | tail -80; exit 1; }
+            [ "${{ inputs.film }}" = true ] || maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android || { grep -A25 "<failure" maestro-android.xml | head -60; find "$HOME/.maestro/tests" -name maestro.log | xargs -r grep -hE "FAILED|launch" | tail -15; adb logcat -b crash -d | tail -150; adb logcat -b events -d | grep -E "am_(anr|crash|kill|proc_died|proc_start|low_memory)" | grep -E "lovecontact|nexuslauncher|am_anr" | tail -60; adb logcat -d | grep -E "ANR in|Reason:|lowmemorykiller|ActivityManager.*lovecontact|ActivityTaskManager.*lovecontact" | tail -60; adb logcat -d | grep -E "ANR in|am_crash|ReactNativeJS|SoLoader|UnsatisfiedLink|EXGL|expo.modules.gl" | tail -80; exit 1; }
             # Film d'une ouverture à froid, pour juger la vidéo de démarrage et son raccord avec l'app.
             # Les tests coupent les animations : sans elles, le téléphone demande l'image fixe au lieu de la vidéo.
             for s in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $s 1; done
             adb shell am force-stop com.prodx0x.lovecontact.app
             sleep 3
-            (adb shell screenrecord --time-limit 14 --bit-rate 12000000 /sdcard/ouverture.mp4 &) ; sleep 2; adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity; sleep 15; adb pull /sdcard/ouverture.mp4 ouverture-android.mp4 || true
+            adb logcat -c; (adb shell screenrecord --time-limit 14 --bit-rate 12000000 /sdcard/ouverture.mp4 &) ; sleep 2; adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity; sleep 15; adb pull /sdcard/ouverture.mp4 ouverture-android.mp4 || true
+            adb logcat -d | grep -iE "ReactNativeJS|ExoPlayer|MediaCodec|CCodec|Displayed.*lovecontact|ActivityTaskManager.*lovecontact|expo.modules.video|Choreographer" | cut -c1-220 | head -120 || true
             # Cas limites vus chez les testeurs : navigation à 3 boutons (Galaxy S10), puis texte agrandi.
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
             sleep 5
-            maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=3boutons .maestro-affichage --test-output-dir maestro-android/cas-limites || true
+            [ "${{ inputs.film }}" = true ] || maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=3boutons .maestro-affichage --test-output-dir maestro-android/cas-limites || true
             adb shell settings put system font_scale 1.3
             sleep 3
-            maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=texte-agrandi .maestro-affichage --test-output-dir maestro-android/cas-limites || true
+            [ "${{ inputs.film }}" = true ] || maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=texte-agrandi .maestro-affichage --test-output-dir maestro-android/cas-limites || true
       - name: Publier les captures (branche captures/android) pour la revue du design
         if: always()
         run: |
