@@ -72,7 +72,11 @@ jobs:
             # Sans les fenêtres « X ne répond pas » du système (lanceur Pixel lent sur machine gratuite), qui masquent l'app.
             adb shell settings put global hide_error_dialogs 1
             adb logcat -G 16M
+            # Juste après son démarrage, l'émulateur est saturé : un test lancé trop tôt échoue avant même d'ouvrir l'app.
+            sleep 45
             adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity
+            sleep 15
             # Une fenêtre système déjà ouverte au démarrage resterait devant l'app : on la ferme.
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             # En cas d'échec, le journal des plantages dit si l'app est tombée et où.

@@ -14,10 +14,10 @@ name: Changement de langue
 - tapOn: Français
 - extendedWaitUntil:
     visible: Réglages
-    timeout: 5000
+    timeout: 20000
 - assertVisible: Japon
 - tapOn: '.*Langue.*Français.*'
 - tapOn: Langue du téléphone
 - extendedWaitUntil:
     visible: Settings
-    timeout: 5000
+    timeout: 20000
