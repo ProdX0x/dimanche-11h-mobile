@@ -200,7 +200,7 @@ jobs:
           exit $STATUS
       - name: Écrans sur iPad
         if: inputs.tablette
-        timeout-minutes: 60
+        timeout-minutes: 90
         run: |
           export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
           xcrun simctl list devices available | grep iPad
@@ -212,7 +212,9 @@ jobs:
             sleep 60
             xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
             NOM=$(echo "$m" | tr 'A-Z ' 'a-z-')
-            maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX="$NOM" -e SENS1=portrait -e SENS2=paysage .maestro-tablette/ecrans.yaml --test-output-dir "maestro-ios/$NOM" || STATUS=1
+            tour() { maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX="$NOM" -e SENS1=portrait -e SENS2=paysage .maestro-tablette/ecrans.yaml --test-output-dir "maestro-ios/$NOM" 2>&1 | tee ipad.log; return ${PIPESTATUS[0]}; }
+            # Le pilote de test démarre parfois trop lentement sur la machine gratuite : un second essai, pour cette seule raison.
+            tour || { grep -q "iOS driver not ready" ipad.log && tour; } || STATUS=1
             xcrun simctl shutdown "$UDID" || true
           done
           exit $STATUS

@@ -15,6 +15,13 @@ appId: ${APP_ID}
 - takeScreenshot: ${PREFIX}-${SENS}-2-la-vague
 - scroll
 - takeScreenshot: ${PREFIX}-${SENS}-3-la-vague-listes
+# Retour en haut : sinon La vague reste défilée au passage suivant et « wave-ready », en haut, n'est plus visible.
+- swipe:
+    start: 50%, 35%
+    end: 50%, 85%
+- swipe:
+    start: 50%, 35%
+    end: 50%, 85%
 - tapOn: My time
 - assertVisible: My local contact
 - takeScreenshot: ${PREFIX}-${SENS}-4-chez-moi

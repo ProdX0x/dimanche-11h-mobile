@@ -8,7 +8,7 @@ import { colors } from '@/theme';
 const WIDTH = 400;
 const HEIGHT = 90;
 /** Sur un écran large, l'horizon s'aplatit au lieu de prendre la place du texte. */
-const MAX_SHARE = 0.17;
+const MAX_SHARE = 0.14;
 
 /** Courbe de la Terre et ses lumières, sous l'accueil : toute la largeur de l'écran. */
 export const EarthHorizon = memo(function EarthHorizon() {

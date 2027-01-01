@@ -189,6 +189,7 @@ function FitScreen({ children }: { children: ReactNode }) {
   const bottom = useContentBottomInset();
   const bottomInset = bottom.inset;
   const { scale } = useScreenSize();
+  const ios = useIosTop();
   const page = (
     <Animated.ScrollView
       contentInsetAdjustmentBehavior="never"
@@ -206,9 +207,13 @@ function FitScreen({ children }: { children: ReactNode }) {
       {Platform.OS === 'ios' ? (
         // SafeAreaView natif : sa zone sûre inclut la barre d'onglets (UITabBarController),
         // le contenu se cale donc exactement entre l'encoche et la barre.
-        <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.fill}>
-          {page}
-        </SafeAreaView>
+        // iPad, barre en haut : rien ne recouvre le bas, l'horizon de la Terre touche le bord de l'écran.
+        <>
+          {ios.probe}
+          <SafeAreaView edges={ios.tabBarOnTop ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']} style={styles.fill}>
+            {page}
+          </SafeAreaView>
+        </>
       ) : (
         // Android : entre la barre d'état et la barre d'onglets Material, qui recouvre le bas.
         <View style={[styles.fill, { paddingTop: topInset, paddingBottom: bottomInset }]}>{page}</View>
