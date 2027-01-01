@@ -157,6 +157,17 @@ jobs:
           run() { maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
           STATUS=0
           run || { grep -q "iOS driver not ready" maestro.log && run; } || STATUS=1
+          # Échec : dire si l'app est tombée (rapports de plantage) ou si elle n'a pas été ouverte, puis rejouer l'ouverture par lien.
+          if [ "$STATUS" = 1 ]; then
+            sleep 20
+            ls -la ~/Library/Logs/DiagnosticReports/ || true
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/LoveContact* 2>/dev/null | head -2); do echo "== $f"; head -c 9000 "$f"; done
+            find maestro-ios "$HOME/.maestro/tests" -name maestro.log 2>/dev/null | xargs grep -hE "FAILED|Tap on|Open |Stop " | tail -30 || true
+            for i in 1 2; do
+              maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro/07-controle-heures.yaml --test-output-dir "maestro-ios/lien-$i" && echo "LIEN $i OK" || echo "LIEN $i ECHEC"
+            done
+            xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate 'eventMessage CONTAINS "prodx0x.lovecontact" AND (eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "exited" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "watchdog")' | cut -c1-300 | tail -40 || true
+          fi
           # Film d'une ouverture à froid, pour juger la vidéo de démarrage et son raccord avec l'app.
           xcrun simctl terminate "$UDID" com.prodx0x.lovecontact || true
           sleep 3
