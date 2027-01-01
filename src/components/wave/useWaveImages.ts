@@ -21,15 +21,20 @@ async function loadLocalImage(module: number): Promise<Asset> {
 export interface WaveImages {
   zones: Asset;
   surface: Asset;
+  ship: Asset;
 }
 
-/** Les deux images du globe, prêtes pour OpenGL. */
+/** Les images du globe et du vaisseau, prêtes pour OpenGL. */
 export function useWaveImages(onError: () => void): WaveImages | null {
   const [images, setImages] = useState<WaveImages | null>(null);
   useEffect(() => {
     let mounted = true;
-    Promise.all([loadLocalImage(require('@assets/wave/zones.png')), loadLocalImage(require('@assets/wave/surface.jpg'))])
-      .then(([zones, surface]) => mounted && setImages({ zones, surface }))
+    Promise.all([
+      loadLocalImage(require('@assets/wave/zones.png')),
+      loadLocalImage(require('@assets/wave/surface.jpg')),
+      loadLocalImage(require('@assets/wave/ship.png')),
+    ])
+      .then(([zones, surface, ship]) => mounted && setImages({ zones, surface, ship }))
       .catch(() => mounted && onError());
     return () => {
       mounted = false;

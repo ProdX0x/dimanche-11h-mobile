@@ -79,6 +79,7 @@ export function WaveCanvas({ engine, width, height, globe, map, active, onError,
         zones: engine.zones,
         cities: engine.cities,
         ripple: engine.ripple,
+        ship: engine.ship,
       }),
     [engine],
   );

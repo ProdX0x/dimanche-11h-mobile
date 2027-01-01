@@ -2,6 +2,7 @@ import type { City } from '@/domain/cities';
 import { CONTACT_DURATION_MS } from '@/domain/time';
 import { type SundayWave, contactOnSunday, waveLongitude, wavePositionAt, waveTimeAt, waveTimeAtLongitude } from '@/domain/wave';
 import { ZONE_SLOTS } from './EarthRenderer';
+import { WaveShip } from './WaveShip';
 
 export type WaveMode = 'live' | 'replay';
 
@@ -29,6 +30,7 @@ export class WaveEngine {
   /** Couleurs par zone (RGBA) et niveaux par ville, lus par le rendu. */
   readonly zones = new Uint8Array(ZONE_SLOTS * 4);
   readonly cities: Float32Array;
+  readonly ship = new WaveShip();
   longitude = 0;
   latitude = 12;
   warmth = 0;
@@ -240,6 +242,16 @@ export class WaveEngine {
 
     const index = started || this.mode === 'replay' ? this.indexAt(time) : -1;
     this.moveCamera(wave, time, clock, dt, started, index);
+    this.ship.advance({
+      dt,
+      seconds: this.seconds,
+      onWave: started && !finished,
+      calm: this.calm,
+      line: waveLongitude(wave, time),
+      cityLatitude: wave.contacts[Math.max(0, index)]?.cities[0]?.lat ?? 0,
+      cameraLongitude: this.longitude,
+      cameraLatitude: this.latitude,
+    });
     this.publish({ mode: this.mode, playing: this.playing, index, finished });
   }
 
