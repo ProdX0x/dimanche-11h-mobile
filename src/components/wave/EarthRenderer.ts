@@ -67,7 +67,6 @@ export class EarthRenderer {
   private readonly beamLevelsBuffer: WebGLBuffer;
   private readonly beamLevels: Float32Array;
   private readonly count: number;
-  private frames = 0;
 
   constructor(
     private readonly gl: ExpoWebGLRenderingContext,
@@ -261,7 +260,11 @@ export class EarthRenderer {
 
     gl.flush();
     gl.endFrameEXP();
-    // Lecture bloquante de temps en temps : sur un appareil lent, les images ne s'accumulent pas en file d'attente.
-    if (++this.frames % 6 === 0) gl.getError();
+  }
+
+  /** Attend que tout soit réellement dessiné : sinon, sur un appareil lent, les images s'accumulent en file d'attente. */
+  waitUntilDrawn(): void {
+    this.gl.finish();
+    this.gl.getError();
   }
 }

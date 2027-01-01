@@ -26,6 +26,11 @@ const SAMPLE_MS = 2500;
 /** Les premières images préparent le dessin : elles ne comptent pas. Au-delà de la pause, l'app dormait. */
 const WARM_UP = 4;
 const PAUSE_MS = 3000;
+/** On vérifie les premières images une par une, puis une sur douze, le temps réel de dessin. */
+const CHECK_EVERY = 12;
+/** Image très lente : finesse minimale tout de suite. Lente : on laisse le téléphone souffler entre deux images. */
+const VERY_SLOW_MS = 150;
+const BUSY_MS = 50;
 const SLOW_MS = 42;
 
 export interface WaveCanvasProps {
@@ -84,24 +89,39 @@ export function WaveCanvas({ engine, width, height, globe, map, active, onError,
     let previous = 0;
     let total = 0;
     let count = 0;
-    let warm = 0;
+    let frames = 0;
+    let rest = 0;
+    let slow = 0;
+    let restUntil = 0;
     const loop = (clock: number) => {
       id = requestAnimationFrame(loop);
+      if (performance.now() < restUntil) return;
       const elapsed = previous ? clock - previous : 16;
       // 30 images par seconde suffisent à la rotation lente et sur Android ; 60 pendant la vague sur iPhone.
       if (previous && elapsed < 30 && (Platform.OS === 'android' || !engine.isReplaying)) return;
       previous = clock;
-      engine.advance(appNow(), clock, Math.min(elapsed, 100) / 1000);
+      engine.advance(appNow(), clock, Math.min(elapsed, 500) / 1000);
       try {
+        const start = performance.now();
         paint(renderer.earth);
+        frames++;
+        if (frames <= WARM_UP || frames % CHECK_EVERY === 0) {
+          renderer.earth.waitUntilDrawn();
+          const cost = performance.now() - start;
+          // L'écran reste toujours réactif : au moins autant de temps libre que de temps de dessin.
+          rest = cost > BUSY_MS ? cost * 1.5 : 0;
+          if (frames === 1) setDrawnKey(key);
+          // Deux fois de suite : une lenteur isolée (notification, démarrage) ne change pas la finesse.
+          else if (cost <= VERY_SLOW_MS) slow = 0;
+          else if (++slow === 2) setQuality(DENSITIES.length - 1);
+        }
+        restUntil = rest ? performance.now() + rest : 0;
       } catch {
         // Vue détruite par le système : une nouvelle est créée au retour (onContextCreate).
         cancelAnimationFrame(id);
         return;
       }
-      if (warm < WARM_UP) {
-        if (++warm === 1) setDrawnKey(key);
-      } else if (elapsed < PAUSE_MS) {
+      if (frames > WARM_UP && elapsed < PAUSE_MS) {
         total += elapsed;
         if (++count === SAMPLE || total > SAMPLE_MS) {
           if (total / count > SLOW_MS) setQuality((q) => Math.min(DENSITIES.length - 1, q + 1));

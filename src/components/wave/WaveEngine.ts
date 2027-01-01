@@ -109,16 +109,21 @@ export class WaveEngine {
     this.mode = 'replay';
     this.position = 0;
     this.playing = true;
+    this.announce();
   }
 
   backToLive(): void {
     this.mode = 'live';
     this.playing = false;
+    this.announce();
   }
 
   togglePlay(): void {
     if (this.mode === 'live' || (this.wave && this.position >= this.wave.duration)) this.replay();
-    else this.playing = !this.playing;
+    else {
+      this.playing = !this.playing;
+      this.announce();
+    }
   }
 
   pause(): boolean {
@@ -250,6 +255,13 @@ export class WaveEngine {
     this.longitude += gap * (1 - Math.exp(-dt / (this.scrubbing ? 0.12 : 0.55)));
     const latitude = wave.contacts[Math.max(0, index)]?.cities[0]?.lat ?? 0;
     this.latitude = ease(this.latitude, clamp(latitude * 0.5, -20, 26), dt, 1.1);
+  }
+
+  /** Un bouton répond tout de suite, sans attendre la prochaine image. */
+  private announce(): void {
+    const replaying = this.mode === 'replay' && this.wave !== null;
+    const index = replaying ? this.indexAt(waveTimeAt(this.wave!, this.position)) : -1;
+    this.publish({ mode: this.mode, playing: this.playing, index, finished: false });
   }
 
   private publish(next: WaveSnapshot): void {
