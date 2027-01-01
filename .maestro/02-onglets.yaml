@@ -6,12 +6,54 @@ name: Navigation par onglets
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 - tapOn: The wave
 - assertVisible: Right now
 # La méditation est accessible à tout moment depuis La vague, juste sous la carte.
 - assertVisible:
     id: wave-meditation
+- assertVisible:
+    id: wave-globe
+# Le globe est réellement dessiné (images + OpenGL) ; sans OpenGL, ce repère n'existe pas.
+- extendedWaitUntil:
+    visible:
+      id: wave-ready
+    timeout: 60000
 - takeScreenshot: 02-en-direct
+# Toucher la petite carte place la vague sur l'Afrique et l'Europe, en pause.
+- tapOn:
+    id: wave-map
+- extendedWaitUntil:
+    visible: The Sunday wave
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*Sunday 11:00, with.*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 02-vague
+# Toutes les villes du même moment, avec leur pays.
+- tapOn:
+    id: wave-cities
+- extendedWaitUntil:
+    visible: Together at Sunday 11:00
+    timeout: 10000
+- takeScreenshot: 02-vague-villes
+- tapOn: Close
+- extendedWaitUntil:
+    notVisible: Together at Sunday 11:00
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: wave-replay
+- extendedWaitUntil:
+    visible: Right now
+    timeout: 10000
 - tapOn:
     id: wave-meditation
 - extendedWaitUntil:

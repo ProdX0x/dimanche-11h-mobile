@@ -8,6 +8,8 @@ export const colors = {
   backgroundRaised: '#0b1a4a',
   backgroundGlow: '#12235e',
   backgroundDeep: '#02040f',
+  /** Ouverture : noir pur de la vidéo et de l'écran système (splash de app.json). */
+  opening: '#000000',
   tabBar: '#050a22',
   field: 'rgba(8,16,48,0.8)',
   segment: 'rgba(8,16,48,0.7)',
@@ -58,6 +60,10 @@ export const colors = {
   mapStroke: '#7fa6ff',
   mapDot: '#d6dcf2',
   mapDotLive: '#f2c46d',
+  // La vague : pays en contact, contact fait, à venir (mêmes teintes que le globe)
+  waveLive: '#ffe3a0',
+  waveDone: '#c08a3a',
+  waveNext: '#3566c8',
   white: '#ffffff',
   whiteSoft: 'rgba(255,255,255,0.4)',
   transparent: 'transparent',
@@ -68,6 +74,8 @@ export const gradients = {
   sky: [colors.backgroundGlow, colors.background, colors.background] as const,
   gold: [colors.goldLight, colors.gold, colors.goldDark] as const,
   button: [colors.goldLight, colors.gold] as const,
+  /** Voile sous l'heure et la batterie : le texte qui défile s'efface au lieu de se superposer. */
+  statusScrim: [colors.backgroundGlow, 'rgba(18,35,94,0.85)', 'rgba(18,35,94,0)'] as const,
   segmentActive: ['#24397f', '#162a68'] as const,
   meditation: ['#0b1640', '#040820', colors.backgroundDeep] as const,
   share: [colors.shareTop, colors.shareMid, colors.shareBottom] as const,

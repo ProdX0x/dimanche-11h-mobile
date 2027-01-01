@@ -8,6 +8,11 @@ name: Accueil Japon
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 - assertVisible: Telepathic contact with the Elohim
 - assertVisible: Share my time
 - takeScreenshot: 01-accueil

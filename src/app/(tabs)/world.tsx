@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { WaveRow } from '@/components/WaveRow';
-import { AppText, Card, GoldText, Screen, SectionHeader, SegmentedControl } from '@/components/ui';
+import { AppText, Card, Columns, Screen, SectionHeader, SegmentedControl, useScreenSize } from '@/components/ui';
 import { ALL_CITIES, type City, cityName, countryName, isJapan, matchesSearch } from '@/domain/cities';
 import { contactWaves, liveWaves, upcomingWaves } from '@/domain/contacts';
 import { JAPAN_TIME_ZONE, nextSundayContact, relativeDay, zonedParts } from '@/domain/time';
 import { useHome } from '@/hooks/useHome';
 import { useNow } from '@/hooks/useNow';
 import { useFormat } from '@/i18n/useFormat';
-import { colors, radius, spacing, touch, typography } from '@/theme';
+import { colors, layout, radius, spacing, touch, typography } from '@/theme';
 
 type WorldView = 'wave' | 'japan';
 const NOW_LIST_MAX = 4;
@@ -20,6 +20,7 @@ export default function WorldScreen() {
   const now = useNow();
   const f = useFormat();
   const home = useHome();
+  const { scale } = useScreenSize();
   const [view, setView] = useState<WorldView>('wave');
   const [query, setQuery] = useState('');
 
@@ -47,41 +48,43 @@ export default function WorldScreen() {
       : '';
 
   return (
-    <Screen>
-      <SectionHeader title={f.t('world.title')} lead={f.t('world.lead')} />
-      {headline ? (
-        <AppText variant="body" color="goldLight" align="center" style={styles.headline}>
-          {headline}
+    <Screen wide>
+      <View style={[styles.controls, { maxWidth: layout.maxContentWidth * scale }]}>
+        <SectionHeader title={f.t('world.title')} lead={f.t('world.lead')} />
+        {headline ? (
+          <AppText variant="body" color="goldLight" align="center" style={styles.headline}>
+            {headline}
+          </AppText>
+        ) : null}
+        <SegmentedControl
+          options={[
+            { value: 'wave', label: f.t('world.tabWave') },
+            { value: 'japan', label: f.t('world.tabJapan') },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={f.t('world.search')}
+          placeholderTextColor={colors.muted}
+          autoCorrect={false}
+          clearButtonMode="while-editing"
+          returnKeyType="search"
+          accessibilityLabel={f.t('world.search')}
+          testID="world-search"
+          style={[styles.search, { fontSize: typography.body.fontSize * scale, lineHeight: typography.body.lineHeight * scale }]}
+        />
+        <AppText variant="caption" color="muted" style={styles.legend}>
+          {view === 'wave'
+            ? home.name
+              ? f.t('world.legendWaveCity', { city: home.name })
+              : f.t('world.legendWave')
+            : f.t('world.legendJapan')}
         </AppText>
-      ) : null}
-      <SegmentedControl
-        options={[
-          { value: 'wave', label: f.t('world.tabWave') },
-          { value: 'japan', label: f.t('world.tabJapan') },
-        ]}
-        value={view}
-        onChange={setView}
-      />
-      <TextInput
-        value={query}
-        onChangeText={setQuery}
-        placeholder={f.t('world.search')}
-        placeholderTextColor={colors.muted}
-        autoCorrect={false}
-        clearButtonMode="while-editing"
-        returnKeyType="search"
-        accessibilityLabel={f.t('world.search')}
-        testID="world-search"
-        style={styles.search}
-      />
-      <AppText variant="caption" color="muted" style={styles.legend}>
-        {view === 'wave'
-          ? home.name
-            ? f.t('world.legendWaveCity', { city: home.name })
-            : f.t('world.legendWave')
-          : f.t('world.legendJapan')}
-      </AppText>
-      <View style={styles.list}>{view === 'wave' ? renderWaveList() : renderJapanList()}</View>
+      </View>
+      <Columns>{view === 'wave' ? renderWaveList() : renderJapanList()}</Columns>
     </Screen>
   );
 
@@ -149,8 +152,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.field,
   },
   legend: { marginTop: spacing.md, marginBottom: spacing.sm },
-  list: { gap: spacing.md - spacing.xxs },
-  cityRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
+  // Sur grand écran, la recherche reste à portée ; seule la liste prend la largeur.
+  controls: { width: '100%', alignSelf: 'center' },
+  cityRow: { flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   cityText: { flex: 1, gap: spacing.xxs },
   cityName: { letterSpacing: 1.5 },
 });

@@ -10,6 +10,10 @@ name: Captures App Store
     visible:
       id: home-japan
     timeout: 30000
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 - waitForAnimationToEnd
 # La vague
 - tapOn:

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
-import { AppText, Card, OptionPicker } from '@/components/ui';
+import { AppText, Card, OptionPicker, useScreenSize } from '@/components/ui';
 import { type City, cityName, countryName, getCity } from '@/domain/cities';
 import { nextSundayContact } from '@/domain/time';
 import { useCityOptions } from '@/hooks/useCityOptions';
@@ -19,11 +19,12 @@ import { colors, radius, spacing, touch } from '@/theme';
 export function FollowedCities({ homeTimeZone, now }: { homeTimeZone: string; now: number }) {
   const f = useFormat();
   const { settings, update, toggleFollowedCity } = useSettings();
+  const { columns } = useScreenSize();
   const addOptions = useCityOptions(settings.followedCityIds);
   const cities = settings.followedCityIds.map(getCity).filter((c): c is City => c !== undefined);
 
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, columns === 1 && styles.below]}>
       <AppText variant="heading" color="goldLight">
         {f.t('settings.countries')}
       </AppText>
@@ -115,7 +116,8 @@ function RemoveAction({ progress, label, onPress }: { progress: SharedValue<numb
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: spacing.xl, gap: spacing.sm },
+  section: { gap: spacing.sm },
+  below: { marginTop: spacing.xl },
   list: { paddingVertical: spacing.xs, paddingHorizontal: 0 },
   row: {
     flexDirection: 'row',

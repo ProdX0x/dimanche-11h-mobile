@@ -6,7 +6,7 @@ import { captureRef } from 'react-native-view-shot';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ShareCard, type ShareFormat } from '@/components/ShareCard';
-import { AppText, Button, SegmentedControl, StarrySky } from '@/components/ui';
+import { AppText, Button, FixedSize, SegmentedControl, StarrySky } from '@/components/ui';
 import { appConfig } from '@/config';
 import { JAPAN_TIME_ZONE, nextSundayContact } from '@/domain/time';
 import { useHome } from '@/hooks/useHome';
@@ -79,23 +79,25 @@ export default function ShareScreen() {
           onChange={setFormat}
         />
         <View style={styles.preview}>
-          <ShareCard
-            ref={card}
-            format={format}
-            width={previewWidth}
-            texts={{
-              day: f.t('home.day'),
-              hourSuffix: f.t('home.hourSuffix'),
-              japan: f.t('home.japan'),
-              subtitle: f.t('home.subtitle'),
-              reference: f.t('home.reference'),
-              atPlace: home.name ? f.t('home.atCity', { city: home.name }) : f.t('home.atYourPlace'),
-              time,
-              when: f.longDate(start, home.timeZone) + (relative ? ` · ${relative}` : ''),
-              footer: `${f.t('home.footerLine1')} ${f.t('home.footerLine2')}`,
-              url,
-            }}
-          />
+          <FixedSize>
+            <ShareCard
+              ref={card}
+              format={format}
+              width={previewWidth}
+              texts={{
+                day: f.t('home.day'),
+                hourSuffix: f.t('home.hourSuffix'),
+                japan: f.t('home.japan'),
+                subtitle: f.t('home.subtitle'),
+                reference: f.t('home.reference'),
+                atPlace: home.name ? f.t('home.atCity', { city: home.name }) : f.t('home.atYourPlace'),
+                time,
+                when: f.longDate(start, home.timeZone) + (relative ? ` · ${relative}` : ''),
+                footer: `${f.t('home.footerLine1')} ${f.t('home.footerLine2')}`,
+                url,
+              }}
+            />
+          </FixedSize>
         </View>
         <Button label={f.t('share.share')} onPress={() => void shareImage()} />
         <Button variant="ghost" label={f.t('common.close')} onPress={() => router.back()} />
@@ -106,6 +108,13 @@ export default function ShareScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  content: { padding: layout.screenPadding, paddingTop: spacing.xl, gap: spacing.lg },
+  content: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+    padding: layout.screenPadding,
+    paddingTop: spacing.xl,
+    gap: spacing.lg,
+  },
   preview: { alignItems: 'center', borderRadius: spacing.md, overflow: 'hidden' },
 });

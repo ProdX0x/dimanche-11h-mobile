@@ -28,9 +28,13 @@ export const touch = {
 /** Largeur maximale du contenu (tablettes). */
 export const layout = {
   maxContentWidth: 640,
+  /** La vague sur grand écran : globe à gauche, le reste à droite. */
+  maxWideWidth: 1280,
   screenPadding: 18,
   /** Barre d'onglets Material 3 d'Android (hors barre de navigation du système), posée PAR-DESSUS les écrans. */
   androidTabBarHeight: 80,
+  /** Barre d'onglets d'iOS, hors marge du bas. */
+  iosTabBarHeight: 49,
 } as const;
 
 /** Raël et le symbole, en haut des écrans. */

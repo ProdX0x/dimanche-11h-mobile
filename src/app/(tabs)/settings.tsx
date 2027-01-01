@@ -296,6 +296,9 @@ export default function SettingsScreen() {
       <AppText variant="caption" color="muted" align="center">
         {f.t('common.version', { version })}
       </AppText>
+      <AppText variant="micro" color="muted" align="center" style={styles.credits}>
+        {f.t('wave.credits')}
+      </AppText>
     </Screen>
   );
 }
@@ -317,6 +320,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   anniversaryFill: { borderRadius: radius.card - 4 },
+  credits: { marginTop: spacing.sm },
   link: { alignSelf: 'center', marginVertical: spacing.xl, paddingVertical: spacing.sm },
   linkText: { letterSpacing: 1, textDecorationLine: 'underline', textDecorationColor: colors.goldGlow },
 });

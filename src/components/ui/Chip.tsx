@@ -30,9 +30,11 @@ export function Chip({ label, sublabel, selected = false, highlighted = false, o
           <Path d={STAR} fill={colors.gold} />
         </Svg>
       )}
-      <AppText variant="callout">{label}</AppText>
+      <AppText variant="callout" style={styles.label}>
+        {label}
+      </AppText>
       {sublabel ? (
-        <AppText variant="micro" color="muted">
+        <AppText variant="micro" color="muted" style={styles.sublabel}>
           {sublabel}
         </AppText>
       ) : null}
@@ -41,7 +43,10 @@ export function Chip({ label, sublabel, selected = false, highlighted = false, o
 }
 
 const styles = StyleSheet.create({
+  // maxWidth : une ville au nom long (« Lubumbashi Congo-Kinshasa ») reste dans l'écran ;
+  // seul le pays, s'il le faut, passe sur deux lignes à côté de la ville.
   chip: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs + spacing.xxs,
@@ -53,6 +58,8 @@ const styles = StyleSheet.create({
     borderColor: colors.chipBorder,
     backgroundColor: colors.chip,
   },
+  label: { flexShrink: 0, maxWidth: '100%' },
+  sublabel: { flexShrink: 1 },
   highlighted: { borderColor: colors.goldLight },
   selected: { borderColor: colors.gold, backgroundColor: colors.goldSoft },
   pressed: { opacity: 0.7 },

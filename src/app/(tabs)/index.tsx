@@ -10,7 +10,7 @@ import { useMeditationAvailable } from '@/hooks/useMeditationAvailable';
 import { useNow } from '@/hooks/useNow';
 import { useFormat } from '@/i18n/useFormat';
 import { stat } from '@/services/stats';
-import { emblems, layout, spacing } from '@/theme';
+import { emblems, spacing } from '@/theme';
 
 /** Accueil : le dimanche 11h au Japon, et l'heure que ce sera chez moi. Tient sur un seul écran. */
 export default function JapanScreen() {
@@ -125,5 +125,5 @@ const styles = StyleSheet.create({
   footer: { lineHeight: 24 },
   meditation: { marginTop: spacing.md, alignSelf: 'center', minWidth: 240 },
   // L'horizon prend toute la largeur de l'écran, collé au-dessus de la barre d'onglets.
-  earth: { alignSelf: 'stretch', marginHorizontal: -layout.screenPadding, marginTop: spacing.sm },
+  earth: { marginTop: spacing.sm },
 });

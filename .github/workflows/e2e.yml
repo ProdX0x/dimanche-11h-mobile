@@ -13,12 +13,24 @@ on:
         description: Lancer aussi les tests iPhone
         type: boolean
         default: true
+      film:
+        description: Seulement filmer l'ouverture Android (sans les tests)
+        type: boolean
+        default: false
+      lien:
+        description: Seulement l'ouverture par lien sur iPhone, trois fois sur un simulateur neuf
+        type: boolean
+        default: false
+      tablette:
+        description: Seulement les écrans sur tablette Android (et iPad si « ios » est coché)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: e2e-${{ github.ref }}
+  group: e2e-${{ github.ref }}-${{ inputs.ios }}-${{ inputs.film }}-${{ inputs.lien }}-${{ inputs.tablette }}
   cancel-in-progress: false
 
 env:
@@ -27,6 +39,7 @@ env:
 jobs:
   android:
     name: Android (émulateur Pixel)
+    if: ${{ !inputs.lien }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -60,7 +73,26 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Écrans sur tablette
+        if: inputs.tablette
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_tablet
+          disable-animations: true
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            sleep 45
+            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb shell wm size; adb shell wm density
+            adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity
+            sleep 15
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+            maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=tablette -e SENS1=paysage -e SENS2=portrait .maestro-tablette/ecrans.yaml --test-output-dir maestro-android
       - name: Tests sur émulateur
+        if: ${{ !inputs.tablette }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -71,15 +103,37 @@ jobs:
           script: |
             # Sans les fenêtres « X ne répond pas » du système (lanceur Pixel lent sur machine gratuite), qui masquent l'app.
             adb shell settings put global hide_error_dialogs 1
+            adb logcat -G 16M
+            # Juste après son démarrage, l'émulateur est saturé : un test lancé trop tôt échoue avant même d'ouvrir l'app.
+            sleep 45
             adb install -r android/app/build/outputs/apk/release/app-release.apk
-            maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android
+            adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity
+            sleep 15
+            # Une fenêtre système déjà ouverte au démarrage resterait devant l'app : on la ferme.
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+            # En cas d'échec, le journal des plantages dit si l'app est tombée et où.
+            [ "${{ inputs.film }}" = true ] || maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android || { grep -A25 "<failure" maestro-android.xml | head -60; find "$HOME/.maestro/tests" -name maestro.log | xargs -r grep -hE "FAILED|launch" | tail -15; adb logcat -b crash -d | tail -150; adb logcat -b events -d | grep -E "am_(anr|crash|kill|proc_died|proc_start|low_memory)" | grep -E "lovecontact|nexuslauncher|am_anr" | tail -60; adb logcat -d | grep -E "ANR in|Reason:|lowmemorykiller|ActivityManager.*lovecontact|ActivityTaskManager.*lovecontact" | tail -60; adb logcat -d | grep -E "ANR in|am_crash|ReactNativeJS|SoLoader|UnsatisfiedLink|EXGL|expo.modules.gl" | tail -80; exit 1; }
+            # Film d'une ouverture à froid, pour juger la vidéo de démarrage et son raccord avec l'app.
+            # Les tests coupent les animations : sans elles, le téléphone demande l'image fixe au lieu de la vidéo.
+            for s in animator_duration_scale transition_animation_scale window_animation_scale; do adb shell settings put global $s 1; done
+            adb shell am force-stop com.prodx0x.lovecontact.app
+            sleep 3
+            adb logcat -c; (adb shell screenrecord --time-limit 28 --bit-rate 12000000 /sdcard/ouverture.mp4 &) ; sleep 2; adb shell am start -W -n com.prodx0x.lovecontact.app/.MainActivity; sleep 29; adb pull /sdcard/ouverture.mp4 ouverture-android.mp4 || true
+            adb logcat -d | grep -iE "ReactNativeJS|ExoPlayer|Displayed.*lovecontact|ActivityTaskManager.*lovecontact|expo.modules.video|Choreographer" | cut -c1-220 | head -120 || true
+            # Cas limites vus chez les testeurs : navigation à 3 boutons (Galaxy S10), puis texte agrandi.
+            adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
+            sleep 5
+            [ "${{ inputs.film }}" = true ] || maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=3boutons .maestro-affichage --test-output-dir maestro-android/cas-limites || true
+            adb shell settings put system font_scale 1.3
+            sleep 3
+            [ "${{ inputs.film }}" = true ] || maestro test -e APP_ID=com.prodx0x.lovecontact.app -e PREFIX=texte-agrandi .maestro-affichage --test-output-dir maestro-android/cas-limites || true
       - name: Publier les captures (branche captures/android) pour la revue du design
         if: always()
         run: |
-          mkdir -p /tmp/captures && find maestro-android . -maxdepth 4 -name '*.png' -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
+          mkdir -p /tmp/captures && find maestro-android . -maxdepth 5 \( -name '*.png' -o -name 'ouverture-*.mp4' \) -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
           cd /tmp/captures && git init -q -b captures/android && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures android ${{ github.sha }}" || exit 0
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/android
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/android${{ inputs.film && '-film' || inputs.tablette && '-tablette' || '' }}
       - name: Captures et rapport
         if: always()
         uses: actions/upload-artifact@v4
@@ -120,7 +174,52 @@ jobs:
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Ouverture par lien, sur simulateur neuf (recherche de panne)
+        if: inputs.lien
+        timeout-minutes: 60
+        run: |
+          # iOS ne demande « Ouvrir dans Love Contact ? » que la première fois : on efface le simulateur avant chaque essai.
+          UDID=$(xcrun simctl list devices available | grep -m1 "iPhone 17 Pro (" | grep -oE "[0-9A-F-]{36}")
+          APP=build/Build/Products/Release-iphonesimulator/LoveContact.app
+          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+          STATUS=0
+          for i in 1 2 3; do
+            xcrun simctl shutdown "$UDID" || true
+            xcrun simctl erase "$UDID"; xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+            sleep 90
+            xcrun simctl install "$UDID" "$APP"
+            sysctl -n vm.loadavg
+            if maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro/07-controle-heures.yaml --test-output-dir "maestro-ios/neuf-$i"; then echo "NEUF $i OK"; else
+              echo "NEUF $i ECHEC"; STATUS=1
+              xcrun simctl io "$UDID" screenshot "neuf-$i-apres.png" || true
+            fi
+            echo "== journal $i"
+            xcrun simctl spawn "$UDID" log show --last 6m --style compact --predicate '(process == "SpringBoard" OR process == "runningboardd" OR process == "LoveContact" OR process == "ReportCrash") AND eventMessage CONTAINS "lovecontact" AND (eventMessage CONTAINS[c] "openURL" OR eventMessage CONTAINS[c] "open url" OR eventMessage CONTAINS[c] "exited" OR eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "watchdog" OR eventMessage CONTAINS[c] "denied" OR eventMessage CONTAINS[c] "failed" OR eventMessage CONTAINS[c] "Bootstrap" OR eventMessage CONTAINS[c] "launch")' | cut -c1-260 | tail -60 || true
+            ls ~/Library/Logs/DiagnosticReports/ || true
+          done
+          exit $STATUS
+      - name: Écrans sur iPad
+        if: inputs.tablette
+        timeout-minutes: 90
+        run: |
+          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
+          xcrun simctl list devices available | grep iPad
+          STATUS=0
+          # Le plus grand et le plus petit : ce qui tient sur les deux tient sur les autres.
+          for m in "iPad Pro 13-inch" "iPad mini"; do
+            UDID=$(xcrun simctl list devices available | grep -m1 "$m" | grep -oE "[0-9A-F-]{36}")
+            xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+            sleep 60
+            xcrun simctl install "$UDID" build/Build/Products/Release-iphonesimulator/LoveContact.app
+            NOM=$(echo "$m" | tr 'A-Z ' 'a-z-')
+            tour() { maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX="$NOM" -e SENS1=portrait -e SENS2=paysage .maestro-tablette/ecrans.yaml --test-output-dir "maestro-ios/$NOM" 2>&1 | tee ipad.log; return ${PIPESTATUS[0]}; }
+            # Le pilote de test démarre parfois trop lentement sur la machine gratuite : un second essai, pour cette seule raison.
+            tour || { grep -q "iOS driver not ready" ipad.log && tour; } || STATUS=1
+            xcrun simctl shutdown "$UDID" || true
+          done
+          exit $STATUS
       - name: Tests sur simulateur
+        if: ${{ !inputs.lien && !inputs.tablette }}
         # Un simulateur figé ne doit pas bloquer la série indéfiniment (machines gratuites : ~3x plus lentes).
         timeout-minutes: 75
         run: |
@@ -134,14 +233,37 @@ jobs:
           # et une seconde tentative si le pilote ne répond pas (panne de machine, pas de l'app).
           export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
           run() { maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro --format junit --output maestro-ios.xml --test-output-dir maestro-ios 2>&1 | tee maestro.log; return ${PIPESTATUS[0]}; }
-          run || { grep -q "iOS driver not ready" maestro.log && run; }
+          STATUS=0
+          run || { grep -q "iOS driver not ready" maestro.log && run; } || STATUS=1
+          # Échec : dire si l'app est tombée (rapports de plantage) ou si elle n'a pas été ouverte, puis rejouer l'ouverture par lien.
+          if [ "$STATUS" = 1 ]; then
+            sleep 20
+            ls -la ~/Library/Logs/DiagnosticReports/ || true
+            for f in $(ls -t ~/Library/Logs/DiagnosticReports/LoveContact* 2>/dev/null | head -2); do echo "== $f"; head -c 9000 "$f"; done
+            for i in 1 2; do
+              maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact .maestro/07-controle-heures.yaml --test-output-dir "maestro-ios/lien-$i" && echo "LIEN $i OK" || echo "LIEN $i ECHEC"
+            done
+            xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate 'eventMessage CONTAINS "prodx0x.lovecontact" AND (eventMessage CONTAINS[c] "crash" OR eventMessage CONTAINS[c] "exited" OR eventMessage CONTAINS[c] "terminat" OR eventMessage CONTAINS[c] "watchdog")' | cut -c1-300 | tail -40 || true
+          fi
+          # Film d'une ouverture à froid, pour juger la vidéo de démarrage et son raccord avec l'app.
+          xcrun simctl terminate "$UDID" com.prodx0x.lovecontact || true
+          sleep 3
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force ouverture-ios.mp4 & REC=$!
+          sleep 4; xcrun simctl launch "$UDID" com.prodx0x.lovecontact || true
+          sleep 15; kill -INT $REC; wait $REC || true
+          # Charge au repos sur l'accueil : rien de la vidéo ne doit continuer à tourner après l'ouverture.
+          sysctl -n hw.ncpu vm.loadavg; for i in 1 2 3; do sleep 4; ps -Ao %cpu,comm | grep -E "LoveContact.app|videotoolbox|mediaserverd|VTDecoder" | grep -v grep || true; done; ps -Aro %cpu,comm | head -8
+          # Cas limite vu chez les testeurs : texte agrandi (captures pour la revue, sans bloquer la série).
+          xcrun simctl ui "$UDID" content_size accessibility-medium || true
+          maestro --device "$UDID" test -e APP_ID=com.prodx0x.lovecontact -e PREFIX=texte-agrandi .maestro-affichage --test-output-dir maestro-ios/cas-limites || true
+          exit $STATUS
       - name: Publier les captures (branche captures/ios) pour la revue du design
         if: always()
         run: |
-          mkdir -p /tmp/captures && find maestro-ios . -maxdepth 4 -name '*.png' -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
+          mkdir -p /tmp/captures && find maestro-ios . -maxdepth 5 \( -name '*.png' -o -name 'ouverture-*.mp4' \) -not -path './node_modules/*' -exec cp {} /tmp/captures/ \; 2>/dev/null || true
           cd /tmp/captures && git init -q -b captures/ios && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Captures ios ${{ github.sha }}" || exit 0
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/ios
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:captures/ios${{ inputs.tablette && '-tablette' || '' }}
       - name: Captures et rapport
         if: always()
         uses: actions/upload-artifact@v4

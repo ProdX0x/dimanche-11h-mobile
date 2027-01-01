@@ -2,10 +2,11 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { useScreenSize } from '@/components/ui/ScreenSizeProvider';
 import { emblems } from '@/theme';
 
 export interface SkyEmblemsProps {
-  /** Hauteur commune de la photo de Raël et du symbole. */
+  /** Hauteur commune de la photo de Raël et du symbole, sur téléphone (agrandie sur grand écran). */
   height: number;
   /**
    * Défilement de l'écran : au scroll, les emblèmes s'estompent, rétrécissent un peu puis
@@ -16,7 +17,9 @@ export interface SkyEmblemsProps {
 }
 
 /** Raël (à gauche) et le symbole (à droite), flottant dans le ciel, même hauteur, même axe. */
-export function SkyEmblems({ height, scrollY, style }: SkyEmblemsProps) {
+export function SkyEmblems({ height: phoneHeight, scrollY, style }: SkyEmblemsProps) {
+  const { scale } = useScreenSize();
+  const height = phoneHeight * scale;
   const { t } = useTranslation();
   const fade = scrollY
     ? {

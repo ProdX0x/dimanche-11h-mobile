@@ -12,6 +12,8 @@ export const fonts = {
 export const typography = {
   display: { fontFamily: fonts.regular, fontSize: 72, lineHeight: 76 },
   hero: { fontFamily: fonts.medium, fontSize: 64, lineHeight: 70 },
+  /** Ville mise en avant sous le globe de La vague. */
+  city: { fontFamily: fonts.regular, fontSize: 34, lineHeight: 40 },
   title: { fontFamily: fonts.light, fontSize: 30, lineHeight: 34, letterSpacing: 1.8 },
   heading: { fontFamily: fonts.regular, fontSize: 20, lineHeight: 26, letterSpacing: 0.8 },
   time: { fontFamily: fonts.medium, fontSize: 30, lineHeight: 34 },

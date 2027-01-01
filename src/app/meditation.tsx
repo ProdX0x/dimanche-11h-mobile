@@ -9,8 +9,9 @@ import { AccessibilityInfo, Animated, AppState, Easing, Pressable, StyleSheet, V
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 
-import { AppText, Button, StarrySky } from '@/components/ui';
+import { AppText, Button, StarrySky, useScreenSize } from '@/components/ui';
 import { useFormat } from '@/i18n/useFormat';
+import { endMeditationQuiet, startMeditationQuiet } from '@/services/notifications';
 import { stat } from '@/services/stats';
 import { useSettings } from '@/state/SettingsProvider';
 import { colors, gradients, motion, spacing } from '@/theme';
@@ -18,6 +19,8 @@ import { colors, gradients, motion, spacing } from '@/theme';
 type Phase = 'voice' | 'contact' | 'finished';
 const KEEP_AWAKE_TAG = 'meditation';
 const END_VIBRATION = [0, 120, 80, 120];
+/** Durée maximale de la voix guidée, pour couper les rappels jusqu'à la fin du contact (avec marge). */
+const VOICE_MAX_MS = 10 * 60_000;
 
 /** Halo doré qui respire : 4 s d'inspiration, 6 s d'expiration. */
 function useBreath() {
@@ -70,6 +73,8 @@ function FadingText({ text }: { text: string }) {
 export default function MeditationScreen() {
   const f = useFormat();
   const insets = useSafeAreaInsets();
+  const { scale } = useScreenSize();
+  const halo = HALO * scale;
   const { settings } = useSettings();
   const player = useAudioPlayer(require('@assets/audio/voix-guidee.mp3'));
   const [phase, setPhase] = useState<Phase>('voice');
@@ -80,6 +85,14 @@ export default function MeditationScreen() {
   useEffect(() => {
     void setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true }).then(() => player.play());
   }, [player]);
+
+  // Pas de rappel pendant la méditation : coupés à l'ouverture, reprogrammés à la sortie ou à la fin.
+  const meditating = phase !== 'finished';
+  useEffect(() => {
+    if (!meditating) return;
+    void startMeditationQuiet(Date.now() + VOICE_MAX_MS + settings.meditationMinutes * 60_000);
+    return () => endMeditationQuiet();
+  }, [meditating, settings.meditationMinutes]);
 
   useEffect(() => {
     // L'écran reste allumé pendant la voix et le contact, puis se remet en veille à la fin.
@@ -141,9 +154,9 @@ export default function MeditationScreen() {
         </AppText>
       </Pressable>
 
-      <View style={styles.center}>
-        <Animated.View style={[styles.halo, breath]}>
-          <Svg width={HALO} height={HALO} accessible={false}>
+      <View style={[styles.center, { width: halo, height: halo }]}>
+        <Animated.View style={[styles.halo, { width: halo, height: halo }, breath]}>
+          <Svg width={halo} height={halo} viewBox={`0 0 ${HALO} ${HALO}`} accessible={false}>
             <Defs>
               <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
                 <Stop offset="0" stopColor={colors.goldLight} stopOpacity={0.55} />
@@ -154,13 +167,18 @@ export default function MeditationScreen() {
             <Circle cx={HALO / 2} cy={HALO / 2} r={HALO / 2} fill="url(#halo)" />
           </Svg>
         </Animated.View>
-        <Image source={require('@assets/images/symbole.png')} style={styles.symbol} contentFit="contain" accessible={false} />
+        <Image
+          source={require('@assets/images/symbole.png')}
+          style={{ width: halo * 0.38, height: halo * 0.38 }}
+          contentFit="contain"
+          accessible={false}
+        />
       </View>
       <FadingText text={message} />
       {phase === 'finished' && <Button label={f.t('meditation.back')} onPress={close} style={styles.back} />}
       <Image
         source={require('@assets/images/rael-posture.png')}
-        style={[styles.rael, { bottom: insets.bottom + spacing.xl }]}
+        style={[styles.rael, { width: 96 * scale, height: 70 * scale, bottom: insets.bottom + spacing.xl }]}
         contentFit="contain"
         accessible={false}
       />
@@ -174,10 +192,9 @@ const styles = StyleSheet.create({
   stars: { ...StyleSheet.absoluteFill, opacity: 0.5 },
   close: { position: 'absolute', right: spacing.lg, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   closeText: { color: colors.muted, opacity: 0.5 },
-  center: { width: HALO, height: HALO, alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute', width: HALO, height: HALO },
-  symbol: { width: HALO * 0.38, height: HALO * 0.38 },
+  center: { alignItems: 'center', justifyContent: 'center' },
+  halo: { position: 'absolute' },
   text: { marginTop: spacing.xl + spacing.xs, paddingHorizontal: spacing.xl + spacing.xs, minHeight: 56, letterSpacing: 1 },
   back: { marginTop: spacing.lg + spacing.xs, minWidth: 200 },
-  rael: { position: 'absolute', width: 96, height: 70, opacity: 0.55 },
+  rael: { position: 'absolute', opacity: 0.55 },
 });

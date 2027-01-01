@@ -11,7 +11,7 @@
     "primaryColor": "#e2b25c",
     "ios": {
       "bundleIdentifier": "com.prodx0x.lovecontact",
-      "supportsTablet": false,
+      "supportsTablet": true,
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -85,14 +85,23 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/splash-empty.png",
           "imageWidth": 140,
           "resizeMode": "contain",
-          "backgroundColor": "#060d2b"
+          "backgroundColor": "#000000"
         }
       ],
       "expo-image",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class expo.modules.gl.** { *; }\n-keep class expo.modules.video.** { *; }"
+          }
+        }
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

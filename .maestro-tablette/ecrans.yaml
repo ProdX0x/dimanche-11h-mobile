@@ -1,0 +1,37 @@
+# Tous les écrans sur tablette, dans les deux sens. PORTRAIT = le sens naturel de l'appareil :
+# portrait sur iPad, mais paysage sur la Pixel Tablet (SENS1 et SENS2 nomment les captures). Les captures servent à la revue de la mise en page.
+appId: ${APP_ID}
+name: Tablette, portrait et paysage
+---
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: JAPAN
+    timeout: 60000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 60000
+- runFlow:
+    file: sous-flux/tour.yaml
+    env:
+      SENS: ${SENS1}
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    file: sous-flux/tour.yaml
+    env:
+      SENS: ${SENS2}
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd:
+    timeout: 5000
+# Après deux rotations, l'écran revient à sa mise en page de départ.
+- assertVisible: Japan
+- tapOn: The wave
+- extendedWaitUntil:
+    visible:
+      id: wave-ready
+    timeout: 90000
+- takeScreenshot: ${PREFIX}-retour-${SENS1}

@@ -7,6 +7,11 @@ name: Rappels vérifiés et rappel test
 - extendedWaitUntil:
     visible: JAPAN
     timeout: 20000
+# L'ouverture animée doit avoir disparu avant de toucher l'écran.
+- extendedWaitUntil:
+    notVisible:
+      id: opening
+    timeout: 30000
 - tapOn: Settings
 # Absent quand la permission est déjà accordée (Android l'accorde à l'installation de test).
 - tapOn:
