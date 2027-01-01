@@ -75,7 +75,7 @@ jobs:
             # Une fenêtre système déjà ouverte au démarrage resterait devant l'app : on la ferme.
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             # En cas d'échec, le journal des plantages dit si l'app est tombée et où.
-            maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android || { adb logcat -b crash -d | tail -150; adb logcat -d | grep -E "ANR in|am_crash|ReactNativeJS|SoLoader|UnsatisfiedLink|EXGL|expo.modules.gl" | tail -80; exit 1; }
+            maestro test -e APP_ID=com.prodx0x.lovecontact.app .maestro --format junit --output maestro-android.xml --test-output-dir maestro-android || { grep -A25 "<failure" maestro-android.xml | head -60; find "$HOME/.maestro/tests" -name maestro.log | xargs -r grep -hE "ERROR|WARN|FAILED|Exception" | tail -40; adb logcat -b crash -d | tail -150; adb logcat -d | grep -E "ANR in|am_crash|ReactNativeJS|SoLoader|UnsatisfiedLink|EXGL|expo.modules.gl" | tail -80; exit 1; }
             # Cas limites vus chez les testeurs : navigation à 3 boutons (Galaxy S10), puis texte agrandi.
             adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
             sleep 5

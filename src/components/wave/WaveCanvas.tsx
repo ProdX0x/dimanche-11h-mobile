@@ -46,6 +46,9 @@ export function WaveCanvas({ engine, width, height, globe, map, active, onError,
   const [quality, setQuality] = useState(firstDensity);
   const [renderer, setRenderer] = useState<{ key: string; earth: EarthRenderer } | null>(null);
   const [drawnKey, setDrawnKey] = useState('');
+  // Rien n'est préparé avant la première visite de l'onglet : l'ouverture de l'app reste légère.
+  const [visited, setVisited] = useState(active);
+  if (active && !visited) setVisited(true);
   const ratio = PixelRatio.get();
   const density = Math.min(ratio, DENSITIES[quality] ?? 1);
   // La vue native dessine toujours à la finesse de l'écran : on la réduit puis on l'agrandit d'autant.
@@ -133,7 +136,7 @@ export function WaveCanvas({ engine, width, height, globe, map, active, onError,
       ) : (
         <View style={styles.drawn} testID="wave-ready" collapsable={false} />
       )}
-      {images && width > 0 ? (
+      {visited && images && width > 0 ? (
         <View style={[styles.canvas, { width: width * scale, height: height * scale, transform: [{ scale: 1 / scale }] }]}>
           <GLView key={key} style={StyleSheet.absoluteFill} onContextCreate={create} />
         </View>
