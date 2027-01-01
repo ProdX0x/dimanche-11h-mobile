@@ -29,6 +29,8 @@ const HALO_MARGIN = 12;
 const MIN_GLOBE = 140;
 /** Écran en largeur : part du globe, à gauche ; le reste est à droite. */
 const GLOBE_SHARE = 0.52;
+/** En largeur, place autour du globe pour que le vaisseau ne passe pas sur les textes de droite. */
+const SHIP_ROOM = 1.18;
 const PLAY = touch.min;
 
 export interface WaveHeroProps {
@@ -138,7 +140,7 @@ export function WaveHero({ now, home, children }: WaveHeroProps) {
     ? {
         x: globeBox.x + globeBox.width / 2,
         y: globeBox.y + globeBox.height / 2,
-        radius: Math.max(40, Math.min(globeBox.width / 2 - 2, globeBox.height / 2 - HALO_MARGIN)),
+        radius: Math.max(40, Math.min(globeBox.width / 2 / (wide ? SHIP_ROOM : 1) - 2, globeBox.height / 2 - HALO_MARGIN)),
       }
     : null;
   const map = side && mapBox ? { ...mapBox, x: side.x + mapBox.x, y: side.y + mapBox.y } : null;
