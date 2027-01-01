@@ -15,21 +15,26 @@ name: Contrôle des heures sur le téléphone
 # Ouverture à froid par le lien : plus fiable qu'un lien reçu par l'app déjà ouverte (simulateur iOS lent).
 - stopApp
 - openLink: lovecontact://verification
-# iOS demande « Ouvrir dans Love Contact ? » pour un lien de l'app.
-# Sur iOS, l'alerte arrive parfois après quelques secondes sur les machines lentes : l'attendre, puis la toucher.
-# Jusqu'à 90 s : vue une fois après plus de 20 s, elle restait alors devant l'app et faisait échouer les tests suivants.
+# iOS demande « Ouvrir dans Love Contact ? » la première fois, avant de lancer l'app. Sur une machine saturée,
+# la question est arrivée après plus de 60 s (vu le 01/01/2027) : on la guette jusqu'à ce que l'écran s'affiche.
+# Une fois l'accord donné, iOS ne la repose plus : l'écran apparaît et la boucle s'arrête.
 - runFlow:
     when:
       platform: iOS
     commands:
-      - extendedWaitUntil:
-          visible: Open
-          timeout: 60000
-          # iOS ne repose pas la question une fois l'accord donné ; le résultat, lui, est vérifié plus bas.
-          optional: true
-      - tapOn:
-          text: Open
-          optional: true
+      - repeat:
+          times: 12
+          while:
+            notVisible:
+              id: timecheck-result
+          commands:
+            - extendedWaitUntil:
+                visible: Open
+                timeout: 15000
+                optional: true
+            - tapOn:
+                text: Open
+                optional: true
 - extendedWaitUntil:
     visible:
       id: timecheck-result
