@@ -57,6 +57,12 @@ npm test             # tests (heures, rappels, traductions)
 - `.eas/workflows/android.yml` : fabrique l'app Android.
 - Identifiant de l'app : `com.prodx0x.lovecontact` (iOS et Android).
 
+## Ouverture animée
+
+`src/components/opening/` : le symbole se dessine en or (`expo-video`) au-dessus de l'app qui se charge. L'écran système (splash) est noir et vide, pour que le raccord soit invisible. `openingPace.ts` cale la vitesse sur le chargement : normale, ralentie si l'app tarde, accélérée pour finir. Si la vidéo ne démarre pas, l'app s'ouvre sans elle. Toucher l'écran passe l'ouverture.
+
+Changer la vidéo : `scripts/prepare-opening-video.sh original.mov` (recadrage, accélération, compression), puis adapter `OPENING_SECONDS` si la durée change.
+
 ## La vague (globe)
 
 `src/components/wave/` : `WaveEngine` (temps, caméra, lumières), `EarthRenderer` + `shaders` (OpenGL, expo-gl), `WaveHero` (premier écran). Tout part de `VISIBLE_CITIES` : ajouter ou retirer une ville dans `cities.json` change le point, les ondes et les listes.
