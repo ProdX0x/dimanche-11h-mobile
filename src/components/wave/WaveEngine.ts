@@ -153,6 +153,11 @@ export class WaveEngine {
 
   endScrub(): void {
     if (this.scrubbing && this.resumeAfterScrub) this.playing = true;
+    else if (this.scrubbing && this.wave) {
+      // En pause, on se pose sur le contact nommé à l'écran : ses villes sont allumées.
+      const contact = this.wave.contacts[this.indexAt(waveTimeAt(this.wave, this.position))];
+      if (contact) this.position = wavePositionAt(this.wave, contact.start) + 0.3;
+    }
     this.scrubbing = false;
   }
 
